@@ -1,0 +1,112 @@
+{
+  "device": {
+    "broadcastCode": "0TFDFCE00502821",
+    "deviceType": "Mid-40",
+    "sensorIp": "192.168.1.67",
+    "hostIp": "192.168.1.230",
+    "ports": "cmd 56001, data 57001, imu 58001",
+    "firmware": "03.08.0000",
+    "probes": {
+      "extrinsics": {
+        "rollDeg": 0.0,
+        "pitchDeg": 0.0,
+        "yawDeg": 0.0,
+        "xMm": 0,
+        "yMm": 0,
+        "zMm": 0
+      },
+      "fanState": {
+        "on": 1
+      },
+      "returnMode": "no answer",
+      "imuPushFrequency": "no answer",
+      "ipInfo": {
+        "mode": "static",
+        "ip": "192.168.1.67"
+      }
+    },
+    "workState": "Normal"
+  },
+  "seconds": 30.0,
+  "samplesSaved": 29,
+  "streams": {
+    "point_cloud": {
+      "what": "x, y, z (mm) plus reflectivity 0-255 for every laser shot, the real measurement",
+      "messages": 30008,
+      "ratePerSec": 1000.32,
+      "mbitPerSec": 10.55,
+      "bytesEach": 1318,
+      "dropped": 0,
+      "packetSpacingMs": 1.0,
+      "pointsPerSec": 99951,
+      "deviceSpanSec": 30.021,
+      "timestampJumps": 1,
+      "fields": {
+        "dataType": "0 (Cartesian, single return)",
+        "pointBytes": 13,
+        "pointsPerPacket": 100,
+        "timestampType": "0 (no sync, ns since power-on)",
+        "packetVersion": 5,
+        "slot": 1,
+        "lidarId": 1,
+        "statusCodesSeen": "0x00000000"
+      },
+      "notes": [
+        "device timestamp jumped +297.793 s after packet 3 of 30008, not counted as dropped",
+        "timestamps count from sensor power-on (no PPS/GPS/PTP sync), so latency against the laptop clock can not be measured"
+      ]
+    },
+    "status": {
+      "what": "sensor health from the 1 Hz heartbeat: work state, temperature, voltage, motor, window, fan",
+      "messages": 30,
+      "ratePerSec": 0.99,
+      "fields": {
+        "workState": "Normal",
+        "rainFogSuppression": 0,
+        "temp": 0,
+        "volt": 0,
+        "motor": 0,
+        "dirty": 0,
+        "firmware": 0,
+        "pps": 0,
+        "device": 0,
+        "fan": 0,
+        "selfHeat": 0,
+        "ptp": 0,
+        "timeSync": 0,
+        "system": 0
+      },
+      "notes": []
+    },
+    "imu": {
+      "what": "gyroscope (rad/s) and accelerometer (g), only sent by Livox models that have an IMU",
+      "messages": 0,
+      "fields": {},
+      "notes": []
+    }
+  },
+  "cloudScene": {
+    "shots": 3000800,
+    "returns": 2949044,
+    "returnPct": 98.3,
+    "nearestM": 1.881,
+    "farthestM": 9.734,
+    "p01M": 2.05,
+    "medianM": 3.55,
+    "p99M": 9.35,
+    "reflMean": 25.3,
+    "reflP99": 139,
+    "retroPct": 0.22,
+    "maxOffAxisDeg": 19.68
+  },
+  "imu": {},
+  "onTarget": {
+    "5 m": 655.9,
+    "10 m": 164.0,
+    "25 m": 26.2,
+    "50 m": 6.6,
+    "100 m": 1.6,
+    "200 m": 0.4
+  },
+  "imuCheck": "no IMU data, which is expected: the Mid-40 has no IMU on board (IMU frequency query: no answer)"
+}

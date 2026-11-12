@@ -1,0 +1,28 @@
+{
+  "broadcastCode": "0TFDFCE00502821",
+  "deviceType": "Mid-40",
+  "sensorIp": "192.168.1.67",
+  "hostIp": "192.168.1.230",
+  "ports": "cmd 56001, data 57001, imu 58001",
+  "firmware": "03.08.0000",
+  "probes": {
+    "extrinsics": {
+      "rollDeg": 0.0,
+      "pitchDeg": 0.0,
+      "yawDeg": 0.0,
+      "xMm": 0,
+      "yMm": 0,
+      "zMm": 0
+    },
+    "fanState": {
+      "on": 1
+    },
+    "returnMode": "no answer",
+    "imuPushFrequency": "no answer",
+    "ipInfo": {
+      "mode": "static",
+      "ip": "192.168.1.67"
+    }
+  },
+  "workState": "Normal"
+}

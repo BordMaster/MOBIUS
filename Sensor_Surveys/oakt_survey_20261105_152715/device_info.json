@@ -1,0 +1,68 @@
+{
+  "deviceName": "OAK-T",
+  "productName": "OAK-T",
+  "deviceId": "14442C10212FE1D600",
+  "platform": "RVC2",
+  "bootloader": "0.0.28",
+  "connection": [
+    "connectionInterface.USB",
+    "connectionInterface.ETHERNET"
+  ],
+  "imuType": "BMI270",
+  "calibrationAvailable": true,
+  "eepromAvailable": true,
+  "depthaiVersion": "3.12.0",
+  "cameras": [
+    {
+      "additionalNames": "[]",
+      "calibrationResolution": "{width: 1920, height: 1080, minFps: 0.01, maxFps: 60, type: COLOR, fov: {x:0, y: 0, width: 1920, height: 1080}, hdr: 0, hfr: 0}",
+      "configs": [
+        {
+          "fov": "<depthai.Rect object at 0x0000026EF7FFCCB0>",
+          "hdr": "False",
+          "height": "1080",
+          "hfr": "False",
+          "maxFps": "60.0",
+          "minFps": "0.009999999776482582",
+          "type": "CameraSensorType.COLOR",
+          "width": "1920"
+        }
+      ],
+      "hasAutofocus": "False",
+      "hasAutofocusIC": "False",
+      "height": "1080",
+      "name": "color",
+      "orientation": "CameraImageOrientation.ROTATE_180_DEG",
+      "sensorName": "IMX462",
+      "socket": "CameraBoardSocket.CAM_A",
+      "supportedTypes": "[<CameraSensorType.COLOR: 0>]",
+      "width": "1920"
+    },
+    {
+      "additionalNames": "[]",
+      "calibrationResolution": "{width: 256, height: 192, minFps: 1, maxFps: 25, type: THERMAL, fov: {x:0, y: 0, width: 256, height: 192}, hdr: 0, hfr: 0}",
+      "configs": [
+        {
+          "fov": "<depthai.Rect object at 0x0000026EF887F6B0>",
+          "hdr": "False",
+          "height": "192",
+          "hfr": "False",
+          "maxFps": "25.0",
+          "minFps": "1.0",
+          "type": "CameraSensorType.THERMAL",
+          "width": "256"
+        }
+      ],
+      "hasAutofocus": "False",
+      "hasAutofocusIC": "False",
+      "height": "192",
+      "name": "thermal",
+      "orientation": "CameraImageOrientation.AUTO",
+      "sensorName": "TINY1C",
+      "socket": "CameraBoardSocket.CAM_E",
+      "supportedTypes": "[<CameraSensorType.THERMAL: 3>]",
+      "width": "256"
+    }
+  ],
+  "calibrationFile": "calibration_eeprom.json"
+}

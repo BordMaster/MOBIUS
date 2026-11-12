@@ -1,0 +1,251 @@
+OAK 4 D PRO DATA SURVEY   2026-11-05 15:23:35
+recorded 30.1 s, 29 sample sets saved
+
+DEVICE
+  deviceName: OAK-4-PRO
+  productName: OAK-4-PRO-FF
+  deviceId: 4224381957
+  platform: RVC4
+  osVersion: 1.32.1
+  connection: unavailable ([nanorpc::core::server::execute] Function not found. (getConnectionInterfaces))
+  imuType: accel
+  irDrivers: [('stm-dot', 0, 0), ('stm-flood', 0, 0)]
+  neuralDepthSupported: True
+  eepromAvailable: True
+  depthaiVersion: 3.12.0
+  calibrationFile: calibration_eeprom.json
+  baselineCm: 7.5
+  fxMonoPx: 797.5
+  fxRgbPx: 1437.5
+
+SENSORS ON BOARD
+  CameraBoardSocket.CAM_A  IMX586  8000x6000  [<CameraSensorType.COLOR: 0>]
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD2175170>', 'hdr': 'False', 'height': '6000', 'hfr': 'False', 'maxFps': '18.899999618530273', 'minFps': '10.0', 'type': 'CameraSensorType.COLOR', 'width': '8000'}
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD2175170>', 'hdr': 'False', 'height': '3000', 'hfr': 'False', 'maxFps': '60.029998779296875', 'minFps': '10.0', 'type': 'CameraSensorType.COLOR', 'width': '4000'}
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD6F010F0>', 'hdr': 'True', 'height': '3000', 'hfr': 'False', 'maxFps': '30.0', 'minFps': '10.0', 'type': 'CameraSensorType.COLOR', 'width': '4000'}
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD6F010F0>', 'hdr': 'False', 'height': '1500', 'hfr': 'False', 'maxFps': '120.0', 'minFps': '10.0', 'type': 'CameraSensorType.COLOR', 'width': '2000'}
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD6F010F0>', 'hdr': 'False', 'height': '1080', 'hfr': 'True', 'maxFps': '240.17999267578125', 'minFps': '10.0', 'type': 'CameraSensorType.COLOR', 'width': '1920'}
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD6F03E70>', 'hdr': 'False', 'height': '720', 'hfr': 'True', 'maxFps': '480.4200134277344', 'minFps': '10.0', 'type': 'CameraSensorType.COLOR', 'width': '1280'}
+  CameraBoardSocket.CAM_B  OV9282  1280x800  [<CameraSensorType.MONO: 1>]
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD16B8230>', 'hdr': 'False', 'height': '800', 'hfr': 'False', 'maxFps': '60.0', 'minFps': '1.8600000143051147', 'type': 'CameraSensorType.MONO', 'width': '1280'}
+  CameraBoardSocket.CAM_C  OV9282  1280x800  [<CameraSensorType.MONO: 1>]
+      mode: {'fov': '<depthai.Rect object at 0x0000019AD6F03AF0>', 'hdr': 'False', 'height': '800', 'hfr': 'False', 'maxFps': '60.0', 'minFps': '1.8600000143051147', 'type': 'CameraSensorType.MONO', 'width': '1280'}
+  IMU: accel
+
+STREAMS RECEIVED
+  rgb
+    what: visible-light color camera (IMX586), what the person detector would run on
+    messages: 294
+    ratePerSec: 10.06
+    mbitPerSec: 252.97
+    bytesEach: 3133440
+    dropped: 0
+    latencyMsMedian: 81.8
+      Type: Type.NV12
+      Width: 1920
+      Height: 1080
+      Stride: 1920
+      BytesPerPixel: 1.0
+      InstanceNum: 0
+      Category: 0
+      SourceWidth: 8000
+      SourceHeight: 6000
+      SourceHFov: 67.4729995727539
+      SourceVFov: 53.23951721191406
+      SourceDFov: 79.71007537841797
+      ExposureTime: 0:00:00.000269
+      Sensitivity: 65
+      ColorTemperature: 5000
+      LensPosition: 0
+      SensorTemperature: 0.0
+      Fps: 10.0
+      SensorMode: 1
+
+  left
+    what: left mono camera (OV9282, global shutter), rectified, sees the IR dots
+    messages: 295
+    ratePerSec: 9.98
+    mbitPerSec: 82.04
+    bytesEach: 1024000
+    dropped: 0
+    latencyMsMedian: 88.4
+      Type: Type.RAW8
+      Width: 1280
+      Height: 800
+      Stride: 1280
+      BytesPerPixel: 1.0
+      InstanceNum: 1
+      Category: 0
+      SourceWidth: 1280
+      SourceHeight: 800
+      SourceHFov: 77.48173522949219
+      SourceVFov: 53.263118743896484
+      SourceDFov: 86.82927703857422
+      ExposureTime: 0:00:00.000269
+      Sensitivity: 100
+      ColorTemperature: 5555
+      LensPosition: 0
+      SensorTemperature: 0.0
+      Fps: 10.0
+      SensorMode: 0
+
+  right
+    what: right mono camera (OV9282, global shutter), rectified, sees the IR dots
+    messages: 295
+    ratePerSec: 9.99
+    mbitPerSec: 82.1
+    bytesEach: 1024000
+    dropped: 0
+    latencyMsMedian: 89.9
+      Type: Type.RAW8
+      Width: 1280
+      Height: 800
+      Stride: 1280
+      BytesPerPixel: 1.0
+      InstanceNum: 2
+      Category: 0
+      SourceWidth: 1280
+      SourceHeight: 800
+      SourceHFov: 77.48173522949219
+      SourceVFov: 53.263118743896484
+      SourceDFov: 86.82927703857422
+      ExposureTime: 0:00:00.000269
+      Sensitivity: 100
+      ColorTemperature: 5555
+      LensPosition: 0
+      SensorTemperature: 0.0
+      Fps: 10.0
+      SensorMode: 0
+
+  depth
+    what: per-pixel distance in mm (uint16) from stereo, 0 = no value, the real measurement
+    messages: 295
+    ratePerSec: 9.99
+    mbitPerSec: 164.19
+    bytesEach: 2048000
+    dropped: 0
+    latencyMsMedian: 92.1
+      Type: Type.RAW16
+      Width: 1280
+      Height: 800
+      Stride: 2560
+      BytesPerPixel: 2.0
+      InstanceNum: 1
+      Category: 0
+      SourceWidth: 1280
+      SourceHeight: 800
+      SourceHFov: 77.48173522949219
+      SourceVFov: 53.263118743896484
+      SourceDFov: 86.82927703857422
+      ExposureTime: 0:00:00.000269
+      Sensitivity: 100
+      ColorTemperature: 5555
+      LensPosition: 0
+      SensorTemperature: 0.0
+      Fps: 10.0
+      SensorMode: 0
+
+  disparity
+    what: stereo pixel shift that depth is computed from, no new information
+    messages: 295
+    ratePerSec: 10.01
+    mbitPerSec: 164.63
+    bytesEach: 2048000
+    dropped: 0
+    latencyMsMedian: 96.5
+      Type: Type.RAW16
+      Width: 1280
+      Height: 800
+      Stride: 2560
+      BytesPerPixel: 2.0
+      InstanceNum: 1
+      Category: 0
+      SourceWidth: 1280
+      SourceHeight: 800
+      SourceHFov: 77.48173522949219
+      SourceVFov: 53.263118743896484
+      SourceDFov: 86.82927703857422
+      ExposureTime: 0:00:00.000269
+      Sensitivity: 100
+      ColorTemperature: 5555
+      LensPosition: 0
+      SensorTemperature: 0.0
+      Fps: 10.0
+      SensorMode: 0
+
+  confidence
+    what: per-pixel stereo match confidence (0-255), could mask bad depth on water
+    messages: 295
+    ratePerSec: 10.01
+    mbitPerSec: 82.32
+    bytesEach: 1024000
+    dropped: 0
+    latencyMsMedian: 96.7
+      Type: Type.RAW8
+      Width: 1280
+      Height: 800
+      Stride: 1280
+      BytesPerPixel: 1.0
+      InstanceNum: 1
+      Category: 0
+      SourceWidth: 1280
+      SourceHeight: 800
+      SourceHFov: 77.49729919433594
+      SourceVFov: 53.279884338378906
+      SourceDFov: 86.84520721435547
+      ExposureTime: 0:00:00.000269
+      Sensitivity: 100
+      ColorTemperature: 5555
+      LensPosition: 0
+      SensorTemperature: 0.0
+      Fps: 10.0
+      SensorMode: 0
+
+  imu
+    what: accelerometer (m/s^2), gyroscope (rad/s), magnetometer (uT)
+    messages: 2281
+    ratePerSec: 95.6
+    latencyMsMedian: 45.3
+
+  system
+    what: camera health: chip temperatures, CPU and memory use
+    messages: 29
+    ratePerSec: 0.97
+    latencyMsMedian: 60607934.1
+      chipTempAvgC: 27.1
+      cpuAvgRaw: 0.186
+
+DEPTH SCENE (all frames, meters)
+  closestM: 0.95
+  farthestM: 63.88
+  p01M: 0.75
+  medianM: 4.25
+  p99M: 25.0
+  avgValidFrac: 0.166
+  max stereo range (1 px disparity): 59.8 m
+  depth step at 5 m: 0.42 m per px, 0.05 m per subpixel
+  depth step at 10 m: 1.67 m per px, 0.21 m per subpixel
+  depth step at 20 m: 6.69 m per px, 0.84 m per subpixel
+  depth step at 30 m: 15.05 m per px, 1.88 m per subpixel
+
+IMU
+  samples: 2281
+  ratePerSec: 95.5
+  accelMean: [-0.173, -9.686, -0.093]
+  accelMagnitude: 9.688
+  gyroStd: [0.001, 0.0007, 0.0008]
+  magMean: [46.93, 83.58, 44.0]
+
+FILES
+  calibration_eeprom.json
+  confidence_frames.csv
+  depth_frames.csv
+  depth_histogram.csv
+  device_info.json
+  imu.csv
+  mono_frames.csv
+  report.json
+  report.txt
+  rgb_frames.csv
+  samples
+  system.csv

@@ -1,0 +1,11 @@
+# Code targets Linux: keep LF line endings everywhere,
+# so shell scripts still run if this folder is copied from Windows.
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.npy binary
+*.STL binary
+*.zip binary
+*.xz binary

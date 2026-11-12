@@ -1,0 +1,30 @@
+# Windows / OneDrive metadata
+desktop.ini
+Thumbs.db
+
+# Raw sensor captures (.npy frames, images) — kept locally, too large for git
+Sensor_Surveys/*/samples/
+
+# Year 1 reference code (kept locally, not part of this project)
+Year_1_Code/
+
+# DepthAI model download cache
+.depthai_cached_models/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ROS 2 / colcon build outputs
+build/
+install/
+log/
+
+# Editors
+.vscode/
+.idea/
+
+# Claude Code plugin cache
+.impeccable/
