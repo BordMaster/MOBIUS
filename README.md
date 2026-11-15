@@ -20,7 +20,7 @@ Roadmap:
 
 1. Foundation (this stage)
 2. OAK-T detector + recorder/replay
-3. Dashboard
+3. Desktop app (development UI)
 4. Mid-40 detector
 5. OAK 4 detector
 6. Fusion

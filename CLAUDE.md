@@ -8,11 +8,11 @@ Three sensors each get their own person detector, and the detections are then fu
 - Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range.
 - Luxonis OAK 4 D Pro: color + stereo depth, runs a neural net on the camera. Confirms the target and ranges it up close.
 
-Roadmap: foundation (done), OAK-T detector + recorder/replay, dashboard, Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
+Roadmap: foundation (done), OAK-T detector + recorder/replay, desktop app, Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
 
 ## Rules
 
-- Development is on a Windows 11 laptop in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble (Python 3.10). A browser UI will be added for development and removed for the final system.
+- Development is on a Windows 11 laptop in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble (Python 3.10). A desktop app UI will be added for development and removed for the final system.
 - Everything under `mobius/` must run headless: no ROS, GUI, or `cv2.imshow` imports. Keep it Python 3.10 compatible. ROS and UI wrappers come later and live outside `mobius/`.
 - There is no sensor hardware in a Claude session. Anything that touches a sensor can't be run, so never claim it was tested. Say what was checked instead (compiles, imports, `--help`).
 - The repo is public and shared with teammates. Never commit anything under a `samples/` folder (the photos show people's faces) or `data/recordings/`. Keep personal paths out of tracked files.
