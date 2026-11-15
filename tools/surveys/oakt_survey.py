@@ -17,6 +17,7 @@ RGB_FPS = 10
 IMU_HZ = 100
 SCALE = 3
 HIST_BINS = np.arange(-20.0, 160.5, 0.5)
+OUT_ROOT = Path(__file__).resolve().parents[2] / "data" / "surveys"
 
 WHAT = {
     "thermal_temperature": "per-pixel temperature in deg C (float16), the real measurement",
@@ -420,7 +421,7 @@ def main():
     ap.add_argument("--noShow", action="store_true")
     args = ap.parse_args()
 
-    outDir = Path(__file__).resolve().parent / f"oakt_survey_{datetime.now():%Y%m%d_%H%M%S}"
+    outDir = OUT_ROOT / f"oakt_survey_{datetime.now():%Y%m%d_%H%M%S}"
     outDir.mkdir(parents=True)
 
     print(f"connecting to {args.ip} ...")

@@ -20,6 +20,7 @@ MAG_HZ = 100
 VIEW_W = 640
 MAX_VIEW_M = 30.0
 HIST_BINS = np.arange(0.0, 60.25, 0.25)
+OUT_ROOT = Path(__file__).resolve().parents[2] / "data" / "surveys"
 
 WHAT = {
     "rgb": "visible-light color camera (IMX586), what the person detector would run on",
@@ -509,7 +510,7 @@ def main():
     ap.add_argument("--noShow", action="store_true")
     args = ap.parse_args()
 
-    outDir = Path(__file__).resolve().parent / f"oak4_survey_{datetime.now():%Y%m%d_%H%M%S}"
+    outDir = OUT_ROOT / f"oak4_survey_{datetime.now():%Y%m%d_%H%M%S}"
     outDir.mkdir(parents=True)
 
     found = dai.Device.getAllAvailableDevices()

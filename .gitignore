@@ -4,6 +4,11 @@ Thumbs.db
 
 # Raw sensor captures (.npy frames, images) — kept locally, too large for git
 Sensor_Surveys/*/samples/
+data/surveys/*/samples/
+data/recordings/
+
+# Per-machine sensor addresses (overrides config/default.json)
+config/local.json
 
 # Year 1 reference code (kept locally, not part of this project)
 Year_1_Code/
@@ -14,6 +19,7 @@ Year_1_Code/
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 venv/
 

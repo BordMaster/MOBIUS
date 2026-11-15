@@ -31,6 +31,7 @@ RANGE_BINS = np.arange(0.0, 300.1, 0.1)
 TARGET_SIZE_M = 0.25
 TARGET_RANGES_M = [5, 10, 25, 50, 100, 200]
 JUMP_NS = 1e9
+OUT_ROOT = Path(__file__).resolve().parents[2] / "data" / "surveys"
 
 WHAT = {
     "point_cloud": "x, y, z (mm) plus reflectivity 0-255 for every laser shot, the real measurement",
@@ -704,7 +705,7 @@ def main():
         inv = getInventory(sensor, found, hostIp)
         inv["workState"] = WORK_STATES.get(state, state)
 
-        outDir = Path(__file__).resolve().parent / f"mid40_survey_{datetime.now():%Y%m%d_%H%M%S}"
+        outDir = OUT_ROOT / f"mid40_survey_{datetime.now():%Y%m%d_%H%M%S}"
         outDir.mkdir(parents=True)
         (outDir / "device_info.json").write_text(json.dumps(inv, indent=2, default=str))
 
