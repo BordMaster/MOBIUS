@@ -14,46 +14,110 @@ Three sensors each run their own person detector. Every detector reports where t
 
 ## Status
 
-This repo is at the foundation stage: the sensor survey scripts, their results, and the shared code every detector will use. There is no detector, UI, or ROS code yet.
+Stage 2 of the roadmap: the OAK-T thermal detector, with recording and replay. There is no UI, ROS, lidar, or OAK 4 code yet.
 
 Roadmap:
 
-1. Foundation (this stage)
-2. OAK-T detector + recorder/replay
+1. Foundation (done)
+2. OAK-T detector + recorder/replay (this stage)
 3. Desktop app (development UI)
 4. Mid-40 detector
 5. OAK 4 detector
 6. Fusion
 
+What has and has not been run:
+
+- The detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
+- The live camera source has **not** been run against the camera yet. It reuses the connection code from the survey script, which did run.
+- The detector thresholds come from indoor frames. There is no over-water data yet, so expect them to change.
+
 Development is on Windows in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble. Everything under `mobius/` runs headless with no ROS or GUI imports, so it can be wrapped for either.
 
 ## Setup (Windows)
 
-Python 3.10 or newer. Ubuntu 22.04 ships Python 3.10, so code under `mobius/` has to stay compatible with it.
+Use Python 3.13. Install it from python.org if `py -3.13 --version` does not find it.
 
 ```powershell
 git clone https://github.com/BordMaster/MOBIUS.git
 cd MOBIUS
-py -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pytest
 ```
 
 If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process RemoteSigned` in that window first.
 
-`depthai` is pinned to 3.12.0, the version the surveys were run on.
+`depthai` is pinned to 3.12.0, the version the surveys were run on. Ubuntu 22.04 ships Python 3.10, so code under `mobius/` has to stay compatible with 3.10 even though the Windows venv is 3.13.
 
-## Sensor addresses
+## Running the thermal detector
+
+`tools/run_oakt.py` runs the detector and tracker on one of three sources. Run it from the repo root with the venv active.
+
+```powershell
+python tools/run_oakt.py --show                                                      # live camera
+python tools/run_oakt.py --replay data/recordings/<folder> --show --paced             # a recording
+python tools/run_oakt.py --samples data/surveys/oakt_survey_20261105_152715 --noShow  # old survey samples
+```
+
+- `--show` opens a window: the thermal image, a box on every detection, and the track id on confirmed ones (green). Press `q` to quit.
+- `--noShow` (the default) opens no window and prints one summary line per second.
+- `--paced` plays a recording or the samples at their recorded speed. Without it they run as fast as possible.
+- `--ip <address>` overrides the camera address from the config.
+
+Every run writes `detections.jsonl`, one line per frame, next to the data it ran on: in the recording folder for `--record` and `--replay`, in the `samples/` folder for `--samples`. Use `--out <file>` to put it somewhere else. A live run without `--record` or `--out` writes no file.
+
+The survey samples are one frame per second, so the tracker never confirms a track on them (it needs 3 hits within 0.5 s). Detections still show.
+
+### Recording
+
+```powershell
+python tools/run_oakt.py --record pool_10m --show
+```
+
+This saves every frame to `data/recordings/pool_10m_<timestamp>/` while the detector runs. Recordings are never committed.
+
+Press `m` in the window to add a marker, then type a note in the terminal, for example `person at 10 m`. The marker gets the time of the key press. The window stops updating while you type; the camera is read on its own thread, so frames keep being captured and are written once you press Enter.
+
+A recording is about 1.6 MB per second (roughly 95 MB per minute). Its files:
+
+| File | Content |
+| --- | --- |
+| `thermal.f16` | every frame as raw float16 deg C, 192 x 256 values per frame |
+| `frames.csv` | `seq`, `tHost`, `tDevice` for each frame |
+| `markers.csv` | `tHost` and the note for each marker |
+| `meta.json` | sensor, frame shape, start time, depthai version, and the config used |
+| `detections.jsonl` | what the detector found, rewritten on every replay |
+
+To open the frames yourself:
+
+```python
+import numpy as np
+frames = np.memmap("thermal.f16", dtype="<f2", mode="r").reshape(-1, 192, 256)
+```
+
+### Replay and tuning
+
+```powershell
+python tools/run_oakt.py --replay data/recordings/pool_10m_<timestamp> --show --paced
+```
+
+Replay gives the detector the same arrays and timestamps the camera gave, so results match the live run when the settings are the same. Markers from the recording are printed as the replay passes them.
+
+Replay uses the current config, not the one stored in `meta.json`. To tune, change a value in `config/local.json` and replay again.
+
+## Settings
 
 Defaults are in `config/default.json`. To change one for your machine, create `config/local.json` with only the values that differ. It is gitignored.
 
 ```json
 {
-  "mid40": { "hostIp": "192.168.1.50" }
+  "mid40": { "hostIp": "192.168.1.50" },
+  "thermal": { "kSigma": 5.0, "polarity": "both" }
 }
 ```
+
+Sensor addresses:
 
 | Sensor | Default |
 | --- | --- |
@@ -61,7 +125,31 @@ Defaults are in `config/default.json`. To change one for your machine, create `c
 | OAK 4 D Pro | `null`, which means auto-discover. Its link-local address changes. |
 | Mid-40 | sensor 192.168.1.67, host (your Ethernet port) 192.168.1.230 |
 
-`mobius.config.loadConfig()` returns the merged result. The survey scripts do not read this file yet. They take `--ip` on the command line.
+Thermal detector (`thermal`):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `minValidMedianC` | -10.0 | A frame whose median is colder than this is invalid. The sensor reads about -30 C for the first ~5 s. |
+| `backgroundShrink` | 4 | The background is the frame shrunk by this factor, median filtered, and scaled back up. |
+| `backgroundMedianPx` | 5 | Median filter size on the shrunk frame. 3 or 5. |
+| `kSigma` | 4.0 | A pixel counts when its contrast is above `kSigma` x noise ... |
+| `minDeltaC` | 2.0 | ... and above this many deg C. The larger of the two is the threshold. |
+| `polarity` | `"hot"` | `"hot"`, `"cold"`, or `"both"`. |
+| `minAreaPx` | 1 | Smallest blob kept. A head at 50 m is about one pixel. |
+| `maxAreaPx` | 400 | Largest blob kept. |
+| `scoreSpanC` | 4.0 | Score reaches 1.0 when the peak is this far above the threshold. |
+| `minElDeg`, `maxElDeg` | `null` | Ignore everything below / above these elevations. Off by default. |
+
+Tracker (`tracker`):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `gateDeg` | 3.0 | A detection joins the nearest track within this angle. |
+| `confirmHits` | 3 | Hits needed to confirm a track ... |
+| `confirmWindowS` | 0.5 | ... within this many seconds. |
+| `dropAfterS` | 1.0 | A track is dropped after this long without a hit. |
+
+`mobius.config.loadConfig()` returns the merged result. The survey scripts do not read this file. They take `--ip` on the command line.
 
 ## Survey scripts
 
@@ -95,19 +183,28 @@ Each survey also saves raw frames into a `samples/` folder next to its report. T
 ## Repo layout
 
 ```
-mobius/            shared code for all detectors (headless, no ROS or GUI imports)
-  detection.py     the Detection record every detector outputs
-  geometry.py      pixel and lidar point to bearing
-  specs.py         measured sensor constants (resolution, field of view, ...)
-  config.py        loads config/default.json, overridden by config/local.json
+mobius/              shared code (headless, no ROS or GUI imports)
+  detection.py       the Detection record every detector outputs
+  geometry.py        pixel and lidar point to bearing
+  specs.py           measured sensor constants (resolution, field of view, ...)
+  config.py          loads config/default.json, overridden by config/local.json
+  recorder.py        writes a recording folder
+  tracker.py         turns detections into tracks with ids
+  detectors/
+    thermal.py       OAK-T thermal person detector
+  sources/           frame sources, all yield the same ThermalFrame
+    oakt.py          live camera
+    replay.py        a recording folder
+    samples.py       the old survey samples
 config/
-  default.json     sensor addresses
+  default.json       sensor addresses and detector/tracker settings
 tools/
-  surveys/         sensor survey scripts and the two thermal viewers
+  run_oakt.py        run the thermal detector live, on a recording, or on samples
+  surveys/           sensor survey scripts and the two thermal viewers
 data/
-  surveys/         survey results (reports, csv, json); samples/ folders stay local
-  recordings/      sensor recordings, local only (added with the recorder)
-tests/             pytest
+  surveys/           survey results (reports, csv, json); samples/ folders stay local
+  recordings/        sensor recordings, local only
+tests/               pytest
 ```
 
 Bearing convention used everywhere: `azDeg` positive means the target is to the right, `elDeg` positive means up, and (0, 0) is straight ahead of the sensor.

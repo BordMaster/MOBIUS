@@ -8,15 +8,16 @@ Three sensors each get their own person detector, and the detections are then fu
 - Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range.
 - Luxonis OAK 4 D Pro: color + stereo depth, runs a neural net on the camera. Confirms the target and ranges it up close.
 
-Roadmap: foundation (done), OAK-T detector + recorder/replay, desktop app, Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
+Roadmap: foundation (done), OAK-T detector + recorder/replay (done, live source not yet run on the camera), desktop app, Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
 
 ## Rules
 
 - Development is on a Windows 11 laptop in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble (Python 3.10). A desktop app UI will be added for development and removed for the final system.
-- Everything under `mobius/` must run headless: no ROS, GUI, or `cv2.imshow` imports. Keep it Python 3.10 compatible. ROS and UI wrappers come later and live outside `mobius/`.
-- There is no sensor hardware in a Claude session. Anything that touches a sensor can't be run, so never claim it was tested. Say what was checked instead (compiles, imports, `--help`).
+- Everything under `mobius/` must run headless: no ROS, GUI, or `cv2.imshow` imports. cv2 image processing (resize, medianBlur, connectedComponents) is fine. Keep it Python 3.10 compatible. ROS and UI wrappers come later and live outside `mobius/`.
+- There is no sensor hardware in a Claude session. Anything that touches a sensor can't be run, so never claim it was tested. Say what was checked instead (compiles, imports, `--help`, ran on samples).
 - The repo is public and shared with teammates. Never commit anything under a `samples/` folder (the photos show people's faces) or `data/recordings/`. Keep personal paths out of tracked files.
 - `Year_1_Code/` is last year's ROS workspace by another student (github.com/Taba6704). It is gitignored reference material. Read it if useful, never modify or commit it.
+- All detector and tracker thresholds live in `config/default.json`. No magic numbers in the detector.
 
 ## Code style
 
@@ -27,15 +28,38 @@ Match the survey scripts in `tools/surveys/`.
 - minimal comments, no docstring blocks, no type-annotation clutter
 - argparse for scripts, pathlib for paths
 
+## Environment
+
+- `.venv` is Python 3.13 (`py -3.13 -m venv .venv`). Run everything with `.venv\Scripts\python.exe`.
+- depthai 3.12.0 installs on every Python on the dev laptop. 3.13 was chosen because fresh venvs from the laptop's 3.10.0 and 3.11.0 installs can't reach PyPI (their bundled pip fails certificate checks), and pytest 9.2 crashes on 3.10.0.
+- requirements.txt currently resolves to OpenCV 5.0. Ubuntu 22.04 has OpenCV 4.x. The detector gave identical output on the survey samples under OpenCV 5.0 and 4.14. In OpenCV 5, `cv2.putText` thickness changes glyph width, so don't draw outlined text by overlaying two thicknesses.
+
+## Commands
+
+```
+.venv\Scripts\python.exe -m pytest
+.venv\Scripts\python.exe -m compileall -q tools mobius
+.venv\Scripts\python.exe tools/run_oakt.py --samples data/surveys/oakt_survey_20261105_152715 --noShow
+.venv\Scripts\python.exe tools/run_oakt.py --replay data/recordings/<folder> --noShow
+```
+
 ## Layout
 
 - `mobius/detection.py`: the `Detection` record all three detectors output. `toDict`/`fromDict` for JSON lines.
 - `mobius/geometry.py`: `pixelToBearing` (pinhole) and `xyzToBearing` (Livox frame).
 - `mobius/specs.py`: measured sensor constants from the surveys.
 - `mobius/config.py`: `loadConfig()` reads `config/default.json`, overridden by the gitignored `config/local.json`. OAK 4 address `null` means auto-discover.
+- `mobius/sources/`: frame sources. Each is a generator of `ThermalFrame` (`seq`, `tHost`, `tDevice`, `temps` as float32 deg C, 192 rows x 256 columns).
+  - `oakt.py`: `oaktFrames(ip)`, live. The only module that imports depthai, so import it lazily.
+  - `replay.py`: `replayFrames(folder)`, `paceFrames(frames)`, `readMarkers(folder)`.
+  - `samples.py`: `sampleFrames(folder)` for `data/surveys/oakt_survey_*/samples/*_thermal.npy`.
+- `mobius/recorder.py`: `Recorder` writes `data/recordings/<name>_<timestamp>/`.
+- `mobius/detectors/thermal.py`: `ThermalDetector(settings).detect(frame)` returns a list of `Detection`. `detector.info` holds `valid`, `medianC`, `noiseC`, `thresholdC` for the last frame.
+- `mobius/tracker.py`: `Tracker(settings).update(detections, tHost)` sets `trackId` on confirmed detections. Works for any sensor.
+- `tools/run_oakt.py`: runs detector + tracker on live, replay, or samples. The only place `cv2.imshow` is used.
 - `tools/surveys/`: survey scripts and thermal viewers. They write to `data/surveys/<name>_<timestamp>/`.
 - `data/surveys/`: survey outputs. Reports, csv, and json are tracked; `samples/` is not.
-- `tests/`: pytest.
+- `tests/`: pytest. The survey-samples test skips when the samples are not on the machine.
 
 ## Conventions
 
@@ -47,12 +71,16 @@ Match the survey scripts in `tools/surveys/`.
 - `Detection.rangeM` is None when the sensor can't measure range. `trackId` is None until a tracker sets it.
 - OAK 4 color: the camera reports VFOV 53.24 for its full 4:3 sensor. The 1920x1080 output is 16:9, and its VFOV is 41.18, calculated from the calibrated fx (1437.5 px). Use `OAK4_COLOR_VFOV_DEG` with 1080p frames. This has not been checked against a real target.
 
-## Commands
+## Thermal pipeline
 
-```
-python -m pytest
-python -m compileall -q tools mobius
-```
+- The detector must behave the same on live frames and on a recording. Frames are float16 on the camera, float32 in memory, float16 on disk, so the round trip is exact. Keep anything that changes detector output out of the sources.
+- Recording folder: `thermal.f16` (raw little-endian float16, frames back to back, readable with `numpy.memmap`), `frames.csv` (`seq`, `tHost`, `tDevice`), `markers.csv` (`tHost`, `note`), `meta.json`, and `detections.jsonl` from the run tool. Files are flushed every frame so a crash keeps what was recorded.
+- Detector steps: reject frames with median below `minValidMedianC`; background = shrink 4x, 5x5 median, scale back up; contrast = frame minus background; threshold = max(`kSigma` x 1.4826 x MAD of the contrast, `minDeltaC`); connected components with area limits; one Detection per blob.
+- `extra` on a thermal detection: `peakDeltaC` (signed, negative for cold blobs), `peakTempC`, `areaPx`, `boxPx` as [x, y, w, h].
+- The background step absorbs anything wider than about 20 px in both directions, so a close person shows up as several edge and hot-spot blobs, not one. Something thinner than about 10 px in one direction keeps its contrast however long it is. That is expected: the detector is built for small targets at range.
+- The tracker uses `tHost`, never frame counts. Track ids are handed out when a track is confirmed. The survey samples are 1 frame per second, so nothing gets confirmed on them.
+- The defaults (`kSigma` 4, `minDeltaC` 2.0, `maxAreaPx` 400, `scoreSpanC` 4.0, `gateDeg` 3.0, `dropAfterS` 1.0) come from indoor frames or are first guesses. They will change once there is water data.
+- Not yet run on the camera: `mobius/sources/oakt.py` (connection, reader thread, timestamps, stopping) and the `m` marker key in the window.
 
 ## Sensor gotchas
 
