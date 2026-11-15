@@ -8,5 +8,24 @@
   "mid40": {
     "sensorIp": "192.168.1.67",
     "hostIp": "192.168.1.230"
+  },
+  "thermal": {
+    "minValidMedianC": -10.0,
+    "backgroundShrink": 4,
+    "backgroundMedianPx": 5,
+    "kSigma": 4.0,
+    "minDeltaC": 2.0,
+    "polarity": "hot",
+    "minAreaPx": 1,
+    "maxAreaPx": 400,
+    "scoreSpanC": 4.0,
+    "minElDeg": null,
+    "maxElDeg": null
+  },
+  "tracker": {
+    "gateDeg": 3.0,
+    "confirmHits": 3,
+    "confirmWindowS": 0.5,
+    "dropAfterS": 1.0
   }
 }
