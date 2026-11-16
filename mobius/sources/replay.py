@@ -9,6 +9,14 @@ from mobius.recorder import FRAME_DTYPE, FRAMES_FILE, MARKERS_FILE, META_FILE, T
 from mobius.sources.frame import ThermalFrame
 
 
+# A recording can be given as a path or as just its folder name inside the recordings folder.
+def findRecording(name, root):
+    for folder in (Path(name), Path(root) / name):
+        if (folder / META_FILE).exists():
+            return folder
+    return None
+
+
 def readMeta(folder):
     return json.loads((Path(folder) / META_FILE).read_text())
 

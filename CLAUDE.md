@@ -15,7 +15,7 @@ Roadmap: foundation (done), OAK-T detector + recorder/replay (done, live source 
 - Development is on a Windows 11 laptop in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble (Python 3.10). A desktop app UI will be added for development and removed for the final system.
 - Everything under `mobius/` must run headless: no ROS, GUI, or `cv2.imshow` imports. cv2 image processing (resize, medianBlur, connectedComponents) is fine. Keep it Python 3.10 compatible. ROS and UI wrappers come later and live outside `mobius/`.
 - There is no sensor hardware in a Claude session. Anything that touches a sensor can't be run, so never claim it was tested. Say what was checked instead (compiles, imports, `--help`, ran on samples).
-- The repo is public and shared with teammates. Never commit anything under a `samples/` folder (the photos show people's faces) or `data/recordings/`. Keep personal paths out of tracked files.
+- The repo is public and shared with teammates. Never commit anything under a `samples/` folder (the photos show people's faces) or `data/recordings/`. Recordings are about 1.6 MB per second and the dev laptop's repo is in a synced folder, so `recordingsDir` in `config/local.json` can point outside the repo. Keep personal paths out of tracked files.
 - `Year_1_Code/` is last year's ROS workspace by another student (github.com/Taba6704). It is gitignored reference material. Read it if useful, never modify or commit it.
 - All detector and tracker thresholds live in `config/default.json`. No magic numbers in the detector.
 
@@ -40,7 +40,7 @@ Match the survey scripts in `tools/surveys/`.
 .venv\Scripts\python.exe -m pytest
 .venv\Scripts\python.exe -m compileall -q tools mobius
 .venv\Scripts\python.exe tools/run_oakt.py --samples data/surveys/oakt_survey_20261105_152715 --noShow
-.venv\Scripts\python.exe tools/run_oakt.py --replay data/recordings/<folder> --noShow
+.venv\Scripts\python.exe tools/run_oakt.py --replay <folder path, or folder name in recordingsDir> --noShow
 ```
 
 ## Layout
@@ -48,12 +48,12 @@ Match the survey scripts in `tools/surveys/`.
 - `mobius/detection.py`: the `Detection` record all three detectors output. `toDict`/`fromDict` for JSON lines.
 - `mobius/geometry.py`: `pixelToBearing` (pinhole) and `xyzToBearing` (Livox frame).
 - `mobius/specs.py`: measured sensor constants from the surveys.
-- `mobius/config.py`: `loadConfig()` reads `config/default.json`, overridden by the gitignored `config/local.json`. OAK 4 address `null` means auto-discover.
+- `mobius/config.py`: `loadConfig()` reads `config/default.json`, overridden by the gitignored `config/local.json`. OAK 4 address `null` means auto-discover. `recordingsDir(config)` returns the recordings folder: the `recordingsDir` setting, default `data/recordings`, relative paths taken from the repo root.
 - `mobius/sources/`: frame sources. Each is a generator of `ThermalFrame` (`seq`, `tHost`, `tDevice`, `temps` as float32 deg C, 192 rows x 256 columns).
   - `oakt.py`: `oaktFrames(ip)`, live. The only module that imports depthai, so import it lazily.
-  - `replay.py`: `replayFrames(folder)`, `paceFrames(frames)`, `readMarkers(folder)`.
+  - `replay.py`: `replayFrames(folder)`, `paceFrames(frames)`, `readMarkers(folder)`, `findRecording(name, root)` (a path, or a folder name inside the recordings folder).
   - `samples.py`: `sampleFrames(folder)` for `data/surveys/oakt_survey_*/samples/*_thermal.npy`.
-- `mobius/recorder.py`: `Recorder` writes `data/recordings/<name>_<timestamp>/`.
+- `mobius/recorder.py`: `Recorder` writes `<recordingsDir>/<name>_<timestamp>/`. The folder is created on the first frame, never before, so a failed connection leaves no empty folder.
 - `mobius/detectors/thermal.py`: `ThermalDetector(settings).detect(frame)` returns a list of `Detection`. `detector.info` holds `valid`, `medianC`, `noiseC`, `thresholdC` for the last frame.
 - `mobius/tracker.py`: `Tracker(settings).update(detections, tHost)` sets `trackId` on confirmed detections. Works for any sensor.
 - `tools/run_oakt.py`: runs detector + tracker on live, replay, or samples. The only place `cv2.imshow` is used.

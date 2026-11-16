@@ -6,7 +6,7 @@ import pytest
 
 from mobius.recorder import FRAMES_FILE, MARKERS_FILE, META_FILE, THERMAL_FILE, Recorder
 from mobius.sources.frame import ThermalFrame
-from mobius.sources.replay import paceFrames, readMarkers, readMeta, replayFrames
+from mobius.sources.replay import findRecording, paceFrames, readMarkers, readMeta, replayFrames
 from mobius.sources.samples import sampleFrames
 
 SHAPE = (192, 256)
@@ -93,10 +93,42 @@ def testCutOffLastFrameIsIgnored(tmp_path):
     assert [f.seq for f in replayFrames(folder)] == [f.seq for f in frames[:2]]
 
 
-def testEmptyRecordingReplaysNothing(tmp_path):
-    folder = record(tmp_path, [])
+def testNoFramesMakesNoFolder(tmp_path):
+    root = tmp_path / "recordings"
+    recorder = Recorder("nocamera", CONFIG, root=root)
+    assert not root.exists()
+    recorder.close()
+    assert not root.exists()
+    assert readMarkers(recorder.folder) == []
+
+
+def testFolderAppearsOnFirstFrame(tmp_path):
+    root = tmp_path / "recordings"
+    recorder = Recorder("pool", CONFIG, root=root)
+    recorder.addMarker(1.5, "before the first frame")
+    assert not root.exists()
+    recorder.add(makeFrames(1)[0])
+    assert (recorder.folder / META_FILE).exists()
+    recorder.addMarker(2.5, "after")
+    recorder.close()
+    assert readMarkers(recorder.folder) == [(1.5, "before the first frame"), (2.5, "after")]
+
+
+def testRecordingWithNoFrameDataReplaysNothing(tmp_path):
+    folder = record(tmp_path, makeFrames(1))
+    with open(folder / THERMAL_FILE, "r+b") as f:
+        f.truncate(0)
     assert list(replayFrames(folder)) == []
-    assert readMarkers(folder) == []
+
+
+def testRecorderUsesRecordingsDirFromConfig(tmp_path):
+    recorder = Recorder("pool", {**CONFIG, "recordingsDir": str(tmp_path / "elsewhere")})
+    recorder.add(makeFrames(1)[0])
+    recorder.close()
+    assert recorder.folder.parent == tmp_path / "elsewhere"
+    assert findRecording(recorder.folder.name, tmp_path / "elsewhere") == recorder.folder
+    assert findRecording(recorder.folder, tmp_path / "unused") == recorder.folder
+    assert findRecording("missing", tmp_path / "elsewhere") is None
 
 
 def testWrongShapeIsRejected(tmp_path):

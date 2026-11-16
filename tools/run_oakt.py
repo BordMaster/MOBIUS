@@ -9,10 +9,10 @@ import cv2
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from mobius.config import loadConfig
+from mobius.config import loadConfig, recordingsDir
 from mobius.detectors.thermal import ThermalDetector
 from mobius.recorder import Recorder
-from mobius.sources.replay import paceFrames, readMarkers, replayFrames
+from mobius.sources.replay import findRecording, paceFrames, readMarkers, replayFrames
 from mobius.sources.samples import sampleFrames
 from mobius.tracker import Tracker
 
@@ -29,9 +29,10 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 def openSource(args, config):
     if args.replay:
-        if not (Path(args.replay) / "meta.json").exists():
-            sys.exit(f"{args.replay} is not a recording folder (no meta.json)")
-        frames, outDir, version = replayFrames(args.replay), Path(args.replay), None
+        outDir = findRecording(args.replay, recordingsDir(config))
+        if outDir is None:
+            sys.exit(f"{args.replay} is not a recording folder (no meta.json there or in {recordingsDir(config)})")
+        frames, version = replayFrames(outDir), None
     elif args.samples:
         outDir = Path(args.samples)
         if (outDir / "samples").is_dir():
@@ -135,11 +136,12 @@ def askMarker(recorder, tHost):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--replay", help="recording folder to replay instead of the live camera")
+    ap.add_argument("--replay", help="recording to replay instead of the live camera: a folder path, "
+                                     "or a folder name inside the recordingsDir from the config")
     ap.add_argument("--samples", help="survey folder (or its samples folder) to run on instead of the live camera")
     ap.add_argument("--paced", action="store_true", help="play --replay or --samples at the recorded speed")
     ap.add_argument("--ip", help="OAK-T address, default from config")
-    ap.add_argument("--record", metavar="NAME", help="save a recording to data/recordings/NAME_<timestamp>")
+    ap.add_argument("--record", metavar="NAME", help="save a recording to NAME_<timestamp> in the recordingsDir from the config")
     ap.add_argument("--out", help=f"where to write {DETECTIONS_FILE}, default next to the recording")
     ap.add_argument("--show", action="store_true", help="open the thermal window (q quits, m adds a marker)")
     ap.add_argument("--noShow", action="store_true", help="no window, print a summary every second (the default)")
@@ -154,14 +156,14 @@ def main():
     tracker = Tracker(config["tracker"])
     frames, outDir, version = openSource(args, config)
     live = not (args.replay or args.samples)
-    markers = deque(sorted(readMarkers(args.replay))) if args.replay else deque()
+    markers = deque(sorted(readMarkers(outDir))) if args.replay else deque()
 
     recorder = Recorder(args.record, config, depthaiVersion=version) if args.record else None
     if recorder:
         outDir = recorder.folder
-        print(f"recording to {recorder.folder}")
+        print(f"recording to {recorder.folder} (created when the first frame arrives)")
     outPath = Path(args.out) if args.out else (outDir / DETECTIONS_FILE if outDir else None)
-    outFile = open(outPath, "w") if outPath else None
+    outFile = None
     print(f"detections go to {outPath}" if outPath else f"no {DETECTIONS_FILE} written (use --record or --out)")
 
     summary = Summary()
@@ -172,7 +174,9 @@ def main():
             if recorder:
                 recorder.add(frame)
             detections = tracker.update(detector.detect(frame), frame.tHost)
-            if outFile:
+            if outPath:
+                if outFile is None:
+                    outFile = open(outPath, "w")
                 outFile.write(frameLine(frame, detections, detector.info) + "\n")
             line = summary.add(frame, detections, detector.info)
 

@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
 
-CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
+REPO_DIR = Path(__file__).resolve().parents[1]
+CONFIG_DIR = REPO_DIR / "config"
 DEFAULT_PATH = CONFIG_DIR / "default.json"
 LOCAL_PATH = CONFIG_DIR / "local.json"
 
@@ -21,3 +22,8 @@ def loadConfig(defaultPath=DEFAULT_PATH, localPath=LOCAL_PATH):
     if Path(localPath).exists():
         config = mergeConfig(config, json.loads(Path(localPath).read_text()))
     return config
+
+
+def recordingsDir(config):
+    path = Path(config["recordingsDir"]).expanduser()
+    return path if path.is_absolute() else REPO_DIR / path

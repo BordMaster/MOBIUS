@@ -1,4 +1,5 @@
 {
+  "recordingsDir": "data/recordings",
   "oakt": {
     "ip": "169.254.1.222"
   },

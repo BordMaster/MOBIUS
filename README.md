@@ -75,7 +75,9 @@ The survey samples are one frame per second, so the tracker never confirms a tra
 python tools/run_oakt.py --record pool_10m --show
 ```
 
-This saves every frame to `data/recordings/pool_10m_<timestamp>/` while the detector runs. Recordings are never committed.
+This saves every frame to `data/recordings/pool_10m_<timestamp>/` while the detector runs. Recordings are never committed. The folder is created when the first frame arrives, so a run that never reaches the camera leaves nothing behind.
+
+Recordings are large (see below). If your copy of the repo is in a synced folder such as OneDrive, set `recordingsDir` in `config/local.json` to a folder outside it (see Settings).
 
 Press `m` in the window to add a marker, then type a note in the terminal, for example `person at 10 m`. The marker gets the time of the key press. The window stops updating while you type; the camera is read on its own thread, so frames keep being captured and are written once you press Enter.
 
@@ -102,6 +104,8 @@ frames = np.memmap("thermal.f16", dtype="<f2", mode="r").reshape(-1, 192, 256)
 python tools/run_oakt.py --replay data/recordings/pool_10m_<timestamp> --show --paced
 ```
 
+`--replay` takes a folder path, or just the folder name (`--replay pool_10m_<timestamp>`), which is looked up in `recordingsDir`.
+
 Replay gives the detector the same arrays and timestamps the camera gave, so results match the live run when the settings are the same. Markers from the recording are printed as the replay passes them.
 
 Replay uses the current config, not the one stored in `meta.json`. To tune, change a value in `config/local.json` and replay again.
@@ -112,10 +116,13 @@ Defaults are in `config/default.json`. To change one for your machine, create `c
 
 ```json
 {
+  "recordingsDir": "D:/mobius_recordings",
   "mid40": { "hostIp": "192.168.1.50" },
   "thermal": { "kSigma": 5.0, "polarity": "both" }
 }
 ```
+
+`recordingsDir` is where `--record` saves and where `--replay` looks up a folder name. The default is `data/recordings` inside the repo. A relative path is taken from the repo root; to keep recordings out of the repo, give an absolute path. Use forward slashes on Windows (a backslash has to be doubled in JSON).
 
 Sensor addresses:
 
@@ -203,7 +210,7 @@ tools/
   surveys/           sensor survey scripts and the two thermal viewers
 data/
   surveys/           survey results (reports, csv, json); samples/ folders stay local
-  recordings/        sensor recordings, local only
+  recordings/        sensor recordings, local only (default recordingsDir)
 tests/               pytest
 ```
 
