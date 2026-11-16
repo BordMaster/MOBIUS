@@ -28,7 +28,7 @@ Roadmap:
 What has and has not been run:
 
 - The detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
-- The live camera source has **not** been run against the camera yet. It reuses the connection code from the survey script, which did run.
+- The live camera source has been run against the camera on the bench, indoors.
 - The detector thresholds come from indoor frames. There is no over-water data yet, so expect them to change.
 
 Development is on Windows in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble. Everything under `mobius/` runs headless with no ROS or GUI imports, so it can be wrapped for either.

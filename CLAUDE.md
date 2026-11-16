@@ -8,7 +8,7 @@ Three sensors each get their own person detector, and the detections are then fu
 - Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range.
 - Luxonis OAK 4 D Pro: color + stereo depth, runs a neural net on the camera. Confirms the target and ranges it up close.
 
-Roadmap: foundation (done), OAK-T detector + recorder/replay (done, live source not yet run on the camera), desktop app, Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
+Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app, Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
 
 ## Rules
 
@@ -80,7 +80,7 @@ Match the survey scripts in `tools/surveys/`.
 - The background step absorbs anything wider than about 20 px in both directions, so a close person shows up as several edge and hot-spot blobs, not one. Something thinner than about 10 px in one direction keeps its contrast however long it is. That is expected: the detector is built for small targets at range.
 - The tracker uses `tHost`, never frame counts. Track ids are handed out when a track is confirmed. The survey samples are 1 frame per second, so nothing gets confirmed on them.
 - The defaults (`kSigma` 4, `minDeltaC` 2.0, `maxAreaPx` 400, `scoreSpanC` 4.0, `gateDeg` 3.0, `dropAfterS` 1.0) come from indoor frames or are first guesses. They will change once there is water data.
-- Not yet run on the camera: `mobius/sources/oakt.py` (connection, reader thread, timestamps, stopping) and the `m` marker key in the window.
+- The live source (`mobius/sources/oakt.py`) was run on the camera in three indoor bench runs in November 2026, reported as working with no changes needed. Nothing has been run over water.
 
 ## Sensor gotchas
 
