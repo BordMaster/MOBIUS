@@ -1,0 +1,148 @@
+OAK-T DATA SURVEY   2026-11-17 14:18:08
+recorded 30.0 s, 27 sample sets saved
+
+DEVICE
+  deviceName: OAK-T
+  productName: OAK-T
+  deviceId: 14442C10212FE1D600
+  platform: RVC2
+  bootloader: 0.0.28
+  connection: [<connectionInterface.USB: 0>, <connectionInterface.ETHERNET: 1>]
+  imuType: BMI270
+  calibrationAvailable: True
+  eepromAvailable: True
+  depthaiVersion: 3.12.0
+  calibrationFile: calibration_eeprom.json
+
+SENSORS ON BOARD
+  CameraBoardSocket.CAM_A  IMX462  1920x1080  [<CameraSensorType.COLOR: 0>]
+      mode: {'fov': '<depthai.Rect object at 0x00000237449A5E70>', 'hdr': 'False', 'height': '1080', 'hfr': 'False', 'maxFps': '60.0', 'minFps': '0.009999999776482582', 'type': 'CameraSensorType.COLOR', 'width': '1920'}
+  CameraBoardSocket.CAM_E  TINY1C  256x192  [<CameraSensorType.THERMAL: 3>]
+      mode: {'fov': '<depthai.Rect object at 0x0000023744145370>', 'hdr': 'False', 'height': '192', 'hfr': 'False', 'maxFps': '25.0', 'minFps': '1.0', 'type': 'CameraSensorType.THERMAL', 'width': '256'}
+  IMU: BMI270
+
+STREAMS RECEIVED
+  thermal_temperature
+    what: per-pixel temperature in deg C (float16), the real measurement
+    messages: 425
+    ratePerSec: 15.91
+    mbitPerSec: 12.55
+    bytesEach: 98304
+    dropped: 0
+    latencyMsMedian: 105.1
+      Type: Type.GRAYF16
+      Width: 256
+      Height: 192
+      Stride: 512
+      BytesPerPixel: 2.0
+      InstanceNum: 4
+      Category: 0
+      SourceWidth: 256
+      SourceHeight: 192
+      SourceHFov: 69.22936248779297
+      SourceVFov: 54.79621887207031
+      SourceDFov: 81.57459259033203
+      ExposureTime: 0:00:00
+      Sensitivity: 0
+      ColorTemperature: 0
+      LensPosition: 0
+      SensorTemperature: None
+      Fps: 0.0
+      SensorMode: 0
+
+  thermal_color
+    what: 8-bit grayscale preview of the same thermal frame, no new information
+    messages: 425
+    ratePerSec: 15.93
+    mbitPerSec: 12.56
+    bytesEach: 98304
+    dropped: 0
+    latencyMsMedian: 114.7
+      Type: Type.YUV422i
+      Width: 256
+      Height: 192
+      Stride: 512
+      BytesPerPixel: 1.0
+      InstanceNum: 4
+      Category: 0
+      SourceWidth: 256
+      SourceHeight: 192
+      SourceHFov: 69.22936248779297
+      SourceVFov: 54.79621887207031
+      SourceDFov: 81.57459259033203
+      ExposureTime: 0:00:00
+      Sensitivity: 0
+      ColorTemperature: 0
+      LensPosition: 0
+      SensorTemperature: None
+      Fps: 0.0
+      SensorMode: 0
+
+  rgb
+    what: visible-light color camera (IMX462)
+    messages: 299
+    ratePerSec: 10.0
+    mbitPerSec: 110.99
+    bytesEach: 1382400
+    dropped: 0
+    latencyMsMedian: 87.9
+      Type: Type.NV12
+      Width: 1280
+      Height: 720
+      Stride: 1280
+      BytesPerPixel: 1.0
+      InstanceNum: 0
+      Category: 0
+      SourceWidth: 1920
+      SourceHeight: 1080
+      SourceHFov: 68.94001770019531
+      SourceVFov: 42.257225036621094
+      SourceDFov: 76.4526138305664
+      ExposureTime: 0:00:00.030000
+      Sensitivity: 1600
+      ColorTemperature: 6500
+      LensPosition: -1
+      SensorTemperature: None
+      Fps: 10.0
+      SensorMode: 0
+
+  imu
+    what: accelerometer (m/s^2) and gyroscope (rad/s)
+    messages: 3018
+    ratePerSec: 100.62
+    latencyMsMedian: 36.6
+
+  system
+    what: camera health: chip temperature, CPU and memory use
+    messages: 30
+    ratePerSec: 0.97
+    dropped: 0
+    latencyMsMedian: 438238431.8
+      chipTempAvgC: 32.8
+      cssCpuPct: 70.4
+
+THERMAL SCENE (all frames, deg C)
+  coldestC: -30.2
+  hottestC: 32.6
+  p01C: 19.0
+  medianC: 21.5
+  p99C: 24.5
+
+IMU
+  samples: 3018
+  ratePerSec: 100.6
+  accelMean: [-0.786, 9.682, 0.887]
+  accelMagnitude: 9.757
+  gyroStd: [0.0211, 0.1444, 0.0326]
+
+FILES
+  calibration_eeprom.json
+  device_info.json
+  imu.csv
+  report.json
+  report.txt
+  rgb_frames.csv
+  samples
+  system.csv
+  thermal_frames.csv
+  thermal_histogram.csv

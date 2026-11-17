@@ -1,0 +1,350 @@
+{
+  "batchName": "",
+  "batchTime": 1735002778,
+  "boardConf": "nIR-C55M11-01",
+  "boardCustom": "",
+  "boardName": "MD2084-ASM",
+  "boardOptions": 6401,
+  "boardRev": "R7M6E4",
+  "cameraData": [
+    [
+      4,
+      {
+        "cameraType": 0,
+        "distortionCoeff": [
+          -0.5084661841392517,
+          0.2098274976015091,
+          0.0014830302679911256,
+          -0.000288570299744606,
+          0.0,
+          -0.06578975170850754,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "extrinsics": {
+          "lengthUnit": 1,
+          "rotationMatrix": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "specTranslation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "toCameraSocket": -1,
+          "toDeviceId": "",
+          "translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
+        "height": 192,
+        "intrinsicMatrix": [
+          [
+            185.44488525390625,
+            0.0,
+            125.12319946289062
+          ],
+          [
+            0.0,
+            185.21774291992188,
+            96.83251953125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "lensPosition": 0,
+        "specHfovDeg": 90.0,
+        "width": 256
+      }
+    ],
+    [
+      0,
+      {
+        "cameraType": 0,
+        "distortionCoeff": [
+          13.649370193481445,
+          -26.682292938232422,
+          0.00046165395178832114,
+          0.0028872699476778507,
+          -0.5833133459091187,
+          14.061649322509766,
+          -21.723222732543945,
+          -10.552329063415527,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.002951985225081444,
+          0.01077558659017086
+        ],
+        "extrinsics": {
+          "lengthUnit": 1,
+          "rotationMatrix": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "specTranslation": {
+            "x": -0.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "toCameraSocket": -1,
+          "toDeviceId": "",
+          "translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
+        "height": 1080,
+        "intrinsicMatrix": [
+          [
+            1398.3760986328125,
+            0.0,
+            913.3895874023438
+          ],
+          [
+            0.0,
+            1397.3646240234375,
+            539.6940307617188
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "lensPosition": 0,
+        "specHfovDeg": 68.7938003540039,
+        "width": 1920
+      }
+    ]
+  ],
+  "deviceName": "",
+  "hardwareConf": "F1-FV04-BC000",
+  "housingExtrinsics": {
+    "lengthUnit": 1,
+    "rotationMatrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "specTranslation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "toCameraSocket": 4,
+    "toDeviceId": "",
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  "imuCalibrationParams": {
+    "accelerometer": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "gyroscope": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "noise": {
+      "accelerometer": {
+        "x": {
+          "biasStability": 0.06864587217569351,
+          "noiseDensity": 0.05003350228071213,
+          "randomWalk": 3.733806806849316e-05
+        },
+        "y": {
+          "biasStability": 0.1101490706205368,
+          "noiseDensity": 0.05472908914089203,
+          "randomWalk": 5.082023562863469e-05
+        },
+        "z": {
+          "biasStability": 0.04464809596538544,
+          "noiseDensity": 0.06361346691846848,
+          "randomWalk": 2.8452051992644556e-05
+        }
+      },
+      "gyroscope": {
+        "x": {
+          "biasStability": 9.192658424377441,
+          "noiseDensity": 0.2933407127857208,
+          "randomWalk": 0.281106173992157
+        },
+        "y": {
+          "biasStability": 9.681034088134766,
+          "noiseDensity": 0.28518664836883545,
+          "randomWalk": 0.5243510603904724
+        },
+        "z": {
+          "biasStability": 6.934072971343994,
+          "noiseDensity": 0.30118465423583984,
+          "randomWalk": 0.25035563111305237
+        }
+      },
+      "name": "BMI270"
+    }
+  },
+  "imuExtrinsics": {
+    "lengthUnit": 1,
+    "rotationMatrix": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "specTranslation": {
+      "x": 7.75,
+      "y": -0.20000000298023224,
+      "z": 2.026400089263916
+    },
+    "toCameraSocket": 0,
+    "toDeviceId": "",
+    "translation": {
+      "x": 7.75,
+      "y": -0.20000000298023224,
+      "z": 2.026400089263916
+    }
+  },
+  "miscellaneousData": [],
+  "productName": "OAK-T",
+  "stereoEnableDistortionCorrection": true,
+  "stereoRectificationData": {
+    "leftCameraSocket": 255,
+    "rectifiedRotationLeft": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "rectifiedRotationRight": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "rightCameraSocket": 255
+  },
+  "stereoUseSpecTranslation": true,
+  "version": 7,
+  "verticalCameraSocket": -1
+}

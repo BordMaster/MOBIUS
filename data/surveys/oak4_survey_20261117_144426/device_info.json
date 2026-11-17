@@ -1,0 +1,155 @@
+{
+  "deviceName": "OAK-4-PRO",
+  "productName": "OAK-4-PRO-FF",
+  "deviceId": "4224381957",
+  "platform": "RVC4",
+  "osVersion": "1.32.1",
+  "connection": "unavailable ([nanorpc::core::server::execute] Function not found. (getConnectionInterfaces))",
+  "imuType": "accel",
+  "irDrivers": [
+    [
+      "stm-dot",
+      0,
+      0
+    ],
+    [
+      "stm-flood",
+      0,
+      0
+    ]
+  ],
+  "neuralDepthSupported": true,
+  "eepromAvailable": true,
+  "depthaiVersion": "3.12.0",
+  "cameras": [
+    {
+      "additionalNames": "[]",
+      "calibrationResolution": "None",
+      "configs": [
+        {
+          "fov": "<depthai.Rect object at 0x000001BE2268AB30>",
+          "hdr": "False",
+          "height": "6000",
+          "hfr": "False",
+          "maxFps": "18.899999618530273",
+          "minFps": "10.0",
+          "type": "CameraSensorType.COLOR",
+          "width": "8000"
+        },
+        {
+          "fov": "<depthai.Rect object at 0x000001BE7FDAA2F0>",
+          "hdr": "False",
+          "height": "3000",
+          "hfr": "False",
+          "maxFps": "60.029998779296875",
+          "minFps": "10.0",
+          "type": "CameraSensorType.COLOR",
+          "width": "4000"
+        },
+        {
+          "fov": "<depthai.Rect object at 0x000001BE22749DB0>",
+          "hdr": "True",
+          "height": "3000",
+          "hfr": "False",
+          "maxFps": "30.0",
+          "minFps": "10.0",
+          "type": "CameraSensorType.COLOR",
+          "width": "4000"
+        },
+        {
+          "fov": "<depthai.Rect object at 0x000001BE22749DB0>",
+          "hdr": "False",
+          "height": "1500",
+          "hfr": "False",
+          "maxFps": "120.0",
+          "minFps": "10.0",
+          "type": "CameraSensorType.COLOR",
+          "width": "2000"
+        },
+        {
+          "fov": "<depthai.Rect object at 0x000001BE22749DB0>",
+          "hdr": "False",
+          "height": "1080",
+          "hfr": "True",
+          "maxFps": "240.17999267578125",
+          "minFps": "10.0",
+          "type": "CameraSensorType.COLOR",
+          "width": "1920"
+        },
+        {
+          "fov": "<depthai.Rect object at 0x000001BE22706870>",
+          "hdr": "False",
+          "height": "720",
+          "hfr": "True",
+          "maxFps": "480.4200134277344",
+          "minFps": "10.0",
+          "type": "CameraSensorType.COLOR",
+          "width": "1280"
+        }
+      ],
+      "hasAutofocus": "False",
+      "hasAutofocusIC": "False",
+      "height": "6000",
+      "name": "center",
+      "orientation": "CameraImageOrientation.AUTO",
+      "sensorName": "IMX586",
+      "socket": "CameraBoardSocket.CAM_A",
+      "supportedTypes": "[<CameraSensorType.COLOR: 0>]",
+      "width": "8000"
+    },
+    {
+      "additionalNames": "[]",
+      "calibrationResolution": "None",
+      "configs": [
+        {
+          "fov": "<depthai.Rect object at 0x000001BE238938F0>",
+          "hdr": "False",
+          "height": "800",
+          "hfr": "False",
+          "maxFps": "60.0",
+          "minFps": "1.8600000143051147",
+          "type": "CameraSensorType.MONO",
+          "width": "1280"
+        }
+      ],
+      "hasAutofocus": "False",
+      "hasAutofocusIC": "False",
+      "height": "800",
+      "name": "left",
+      "orientation": "CameraImageOrientation.AUTO",
+      "sensorName": "OV9282",
+      "socket": "CameraBoardSocket.CAM_B",
+      "supportedTypes": "[<CameraSensorType.MONO: 1>]",
+      "width": "1280"
+    },
+    {
+      "additionalNames": "[]",
+      "calibrationResolution": "None",
+      "configs": [
+        {
+          "fov": "<depthai.Rect object at 0x000001BE2280B130>",
+          "hdr": "False",
+          "height": "800",
+          "hfr": "False",
+          "maxFps": "60.0",
+          "minFps": "1.8600000143051147",
+          "type": "CameraSensorType.MONO",
+          "width": "1280"
+        }
+      ],
+      "hasAutofocus": "False",
+      "hasAutofocusIC": "False",
+      "height": "800",
+      "name": "right",
+      "orientation": "CameraImageOrientation.AUTO",
+      "sensorName": "OV9282",
+      "socket": "CameraBoardSocket.CAM_C",
+      "supportedTypes": "[<CameraSensorType.MONO: 1>]",
+      "width": "1280"
+    }
+  ],
+  "calibrationFile": "calibration_eeprom.json",
+  "baselineCm": 7.5,
+  "fxMonoPx": 797.5,
+  "fxRgbPx": 1437.5
+}

@@ -1,0 +1,98 @@
+MID-40 DATA SURVEY   2026-11-17 15:00:26
+recorded 30.0 s, 28 sample sets saved
+
+DEVICE
+  broadcastCode: unknown (discovery skipped)
+  deviceType: unknown (discovery skipped)
+  sensorIp: 192.168.1.67
+  hostIp: 192.168.1.230
+  ports: cmd 56001, data 57001, imu 58001
+  firmware: 03.08.0000
+  workState: Normal
+
+ASKED THE SENSOR
+  extrinsics: {'rollDeg': 0.0, 'pitchDeg': 0.0, 'yawDeg': 0.0, 'xMm': 0, 'yMm': 0, 'zMm': 0}
+  fanState: {'on': 1}
+  returnMode: no answer
+  imuPushFrequency: no answer
+  ipInfo: {'mode': 'static', 'ip': '192.168.1.67'}
+
+STREAMS RECEIVED
+  point_cloud
+    what: x, y, z (mm) plus reflectivity 0-255 for every laser shot, the real measurement
+    messages: 28388
+    ratePerSec: 999.69
+    mbitPerSec: 10.54
+    bytesEach: 1318
+    dropped: 0
+    packetSpacingMs: 1.0
+    pointsPerSec: 99950
+    deviceSpanSec: 28.401
+      dataType: 0 (Cartesian, single return)
+      pointBytes: 13
+      pointsPerPacket: 100
+      timestampType: 0 (no sync, ns since power-on)
+      packetVersion: 5
+      slot: 1
+      lidarId: 1
+      statusCodesSeen: 0x00000000
+    note: timestamps count from sensor power-on (no PPS/GPS/PTP sync), so latency against the laptop clock can not be measured
+
+  status
+    what: sensor health from the 1 Hz heartbeat: work state, temperature, voltage, motor, window, fan
+    messages: 29
+    ratePerSec: 0.96
+      workState: Normal
+      rainFogSuppression: 0
+      temp: 0
+      volt: 0
+      motor: 0
+      dirty: 0
+      firmware: 0
+      pps: 0
+      device: 0
+      fan: 0
+      selfHeat: 0
+      ptp: 0
+      timeSync: 0
+      system: 0
+
+  imu
+    what: gyroscope (rad/s) and accelerometer (g), only sent by Livox models that have an IMU
+    messages: 0
+    NOTHING RECEIVED on this stream
+
+CLOUD SCENE (all frames, ranges in m, reflectivity 0-255)
+  shots: 2838800
+  returns: 2421940
+  returnPct: 85.3
+  nearestM: 0.999
+  farthestM: 3.66
+  p01M: 1.05
+  medianM: 2.55
+  p99M: 3.15
+  reflMean: 31.8
+  reflP99: 150
+  retroPct: 0.11
+  maxOffAxisDeg: 19.69
+
+IMU
+  check: no IMU data received (IMU frequency query: no answer)
+
+SHOTS PER SECOND ON A 0.25 m TARGET (head sized, assumes even coverage of the FOV)
+  5 m: 655.9
+  10 m: 164.0
+  25 m: 26.2
+  50 m: 6.6
+  100 m: 1.6
+  200 m: 0.4
+
+FILES
+  cloud_frames.csv
+  device_info.json
+  range_histogram.csv
+  reflectivity_histogram.csv
+  report.json
+  report.txt
+  samples
+  status.csv

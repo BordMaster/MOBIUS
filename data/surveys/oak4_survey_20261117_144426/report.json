@@ -1,0 +1,394 @@
+{
+  "device": {
+    "deviceName": "OAK-4-PRO",
+    "productName": "OAK-4-PRO-FF",
+    "deviceId": "4224381957",
+    "platform": "RVC4",
+    "osVersion": "1.32.1",
+    "connection": "unavailable ([nanorpc::core::server::execute] Function not found. (getConnectionInterfaces))",
+    "imuType": "accel",
+    "irDrivers": [
+      [
+        "stm-dot",
+        0,
+        0
+      ],
+      [
+        "stm-flood",
+        0,
+        0
+      ]
+    ],
+    "neuralDepthSupported": true,
+    "eepromAvailable": true,
+    "depthaiVersion": "3.12.0",
+    "cameras": [
+      {
+        "additionalNames": "[]",
+        "calibrationResolution": "None",
+        "configs": [
+          {
+            "fov": "<depthai.Rect object at 0x000001BE2268AB30>",
+            "hdr": "False",
+            "height": "6000",
+            "hfr": "False",
+            "maxFps": "18.899999618530273",
+            "minFps": "10.0",
+            "type": "CameraSensorType.COLOR",
+            "width": "8000"
+          },
+          {
+            "fov": "<depthai.Rect object at 0x000001BE7FDAA2F0>",
+            "hdr": "False",
+            "height": "3000",
+            "hfr": "False",
+            "maxFps": "60.029998779296875",
+            "minFps": "10.0",
+            "type": "CameraSensorType.COLOR",
+            "width": "4000"
+          },
+          {
+            "fov": "<depthai.Rect object at 0x000001BE22749DB0>",
+            "hdr": "True",
+            "height": "3000",
+            "hfr": "False",
+            "maxFps": "30.0",
+            "minFps": "10.0",
+            "type": "CameraSensorType.COLOR",
+            "width": "4000"
+          },
+          {
+            "fov": "<depthai.Rect object at 0x000001BE22749DB0>",
+            "hdr": "False",
+            "height": "1500",
+            "hfr": "False",
+            "maxFps": "120.0",
+            "minFps": "10.0",
+            "type": "CameraSensorType.COLOR",
+            "width": "2000"
+          },
+          {
+            "fov": "<depthai.Rect object at 0x000001BE22749DB0>",
+            "hdr": "False",
+            "height": "1080",
+            "hfr": "True",
+            "maxFps": "240.17999267578125",
+            "minFps": "10.0",
+            "type": "CameraSensorType.COLOR",
+            "width": "1920"
+          },
+          {
+            "fov": "<depthai.Rect object at 0x000001BE22706870>",
+            "hdr": "False",
+            "height": "720",
+            "hfr": "True",
+            "maxFps": "480.4200134277344",
+            "minFps": "10.0",
+            "type": "CameraSensorType.COLOR",
+            "width": "1280"
+          }
+        ],
+        "hasAutofocus": "False",
+        "hasAutofocusIC": "False",
+        "height": "6000",
+        "name": "center",
+        "orientation": "CameraImageOrientation.AUTO",
+        "sensorName": "IMX586",
+        "socket": "CameraBoardSocket.CAM_A",
+        "supportedTypes": "[<CameraSensorType.COLOR: 0>]",
+        "width": "8000"
+      },
+      {
+        "additionalNames": "[]",
+        "calibrationResolution": "None",
+        "configs": [
+          {
+            "fov": "<depthai.Rect object at 0x000001BE238938F0>",
+            "hdr": "False",
+            "height": "800",
+            "hfr": "False",
+            "maxFps": "60.0",
+            "minFps": "1.8600000143051147",
+            "type": "CameraSensorType.MONO",
+            "width": "1280"
+          }
+        ],
+        "hasAutofocus": "False",
+        "hasAutofocusIC": "False",
+        "height": "800",
+        "name": "left",
+        "orientation": "CameraImageOrientation.AUTO",
+        "sensorName": "OV9282",
+        "socket": "CameraBoardSocket.CAM_B",
+        "supportedTypes": "[<CameraSensorType.MONO: 1>]",
+        "width": "1280"
+      },
+      {
+        "additionalNames": "[]",
+        "calibrationResolution": "None",
+        "configs": [
+          {
+            "fov": "<depthai.Rect object at 0x000001BE2280B130>",
+            "hdr": "False",
+            "height": "800",
+            "hfr": "False",
+            "maxFps": "60.0",
+            "minFps": "1.8600000143051147",
+            "type": "CameraSensorType.MONO",
+            "width": "1280"
+          }
+        ],
+        "hasAutofocus": "False",
+        "hasAutofocusIC": "False",
+        "height": "800",
+        "name": "right",
+        "orientation": "CameraImageOrientation.AUTO",
+        "sensorName": "OV9282",
+        "socket": "CameraBoardSocket.CAM_C",
+        "supportedTypes": "[<CameraSensorType.MONO: 1>]",
+        "width": "1280"
+      }
+    ],
+    "calibrationFile": "calibration_eeprom.json",
+    "baselineCm": 7.5,
+    "fxMonoPx": 797.5,
+    "fxRgbPx": 1437.5
+  },
+  "seconds": 30.0,
+  "samplesSaved": 28,
+  "streams": {
+    "rgb": {
+      "what": "visible-light color camera (IMX586), what the person detector would run on",
+      "messages": 284,
+      "ratePerSec": 9.78,
+      "mbitPerSec": 245.97,
+      "bytesEach": 3133440,
+      "dropped": 8,
+      "latencyMsMedian": 71.9,
+      "fields": {
+        "Type": "Type.NV12",
+        "Width": "1920",
+        "Height": "1080",
+        "Stride": "1920",
+        "BytesPerPixel": "1.0",
+        "InstanceNum": "0",
+        "Category": "0",
+        "SourceWidth": "8000",
+        "SourceHeight": "6000",
+        "SourceHFov": "67.4729995727539",
+        "SourceVFov": "53.23951721191406",
+        "SourceDFov": "79.71007537841797",
+        "ExposureTime": "0:00:00.000269",
+        "Sensitivity": "65",
+        "ColorTemperature": "5000",
+        "LensPosition": "0",
+        "SensorTemperature": "0.0",
+        "Fps": "10.0",
+        "SensorMode": "1"
+      },
+      "notes": []
+    },
+    "left": {
+      "what": "left mono camera (OV9282, global shutter), rectified, sees the IR dots",
+      "messages": 285,
+      "ratePerSec": 9.72,
+      "mbitPerSec": 79.88,
+      "bytesEach": 1024000,
+      "dropped": 8,
+      "latencyMsMedian": 78.7,
+      "fields": {
+        "Type": "Type.RAW8",
+        "Width": "1280",
+        "Height": "800",
+        "Stride": "1280",
+        "BytesPerPixel": "1.0",
+        "InstanceNum": "1",
+        "Category": "0",
+        "SourceWidth": "1280",
+        "SourceHeight": "800",
+        "SourceHFov": "77.48173522949219",
+        "SourceVFov": "53.263118743896484",
+        "SourceDFov": "86.82927703857422",
+        "ExposureTime": "0:00:00.000269",
+        "Sensitivity": "100",
+        "ColorTemperature": "5555",
+        "LensPosition": "0",
+        "SensorTemperature": "0.0",
+        "Fps": "10.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "right": {
+      "what": "right mono camera (OV9282, global shutter), rectified, sees the IR dots",
+      "messages": 285,
+      "ratePerSec": 9.72,
+      "mbitPerSec": 79.89,
+      "bytesEach": 1024000,
+      "dropped": 8,
+      "latencyMsMedian": 81.0,
+      "fields": {
+        "Type": "Type.RAW8",
+        "Width": "1280",
+        "Height": "800",
+        "Stride": "1280",
+        "BytesPerPixel": "1.0",
+        "InstanceNum": "2",
+        "Category": "0",
+        "SourceWidth": "1280",
+        "SourceHeight": "800",
+        "SourceHFov": "77.48173522949219",
+        "SourceVFov": "53.263118743896484",
+        "SourceDFov": "86.82927703857422",
+        "ExposureTime": "0:00:00.000269",
+        "Sensitivity": "100",
+        "ColorTemperature": "5555",
+        "LensPosition": "0",
+        "SensorTemperature": "0.0",
+        "Fps": "10.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "depth": {
+      "what": "per-pixel distance in mm (uint16) from stereo, 0 = no value, the real measurement",
+      "messages": 285,
+      "ratePerSec": 9.72,
+      "mbitPerSec": 159.78,
+      "bytesEach": 2048000,
+      "dropped": 8,
+      "latencyMsMedian": 82.8,
+      "fields": {
+        "Type": "Type.RAW16",
+        "Width": "1280",
+        "Height": "800",
+        "Stride": "2560",
+        "BytesPerPixel": "2.0",
+        "InstanceNum": "1",
+        "Category": "0",
+        "SourceWidth": "1280",
+        "SourceHeight": "800",
+        "SourceHFov": "77.48173522949219",
+        "SourceVFov": "53.263118743896484",
+        "SourceDFov": "86.82927703857422",
+        "ExposureTime": "0:00:00.000269",
+        "Sensitivity": "100",
+        "ColorTemperature": "5555",
+        "LensPosition": "0",
+        "SensorTemperature": "0.0",
+        "Fps": "10.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "disparity": {
+      "what": "stereo pixel shift that depth is computed from, no new information",
+      "messages": 285,
+      "ratePerSec": 9.72,
+      "mbitPerSec": 159.82,
+      "bytesEach": 2048000,
+      "dropped": 8,
+      "latencyMsMedian": 88.8,
+      "fields": {
+        "Type": "Type.RAW16",
+        "Width": "1280",
+        "Height": "800",
+        "Stride": "2560",
+        "BytesPerPixel": "2.0",
+        "InstanceNum": "1",
+        "Category": "0",
+        "SourceWidth": "1280",
+        "SourceHeight": "800",
+        "SourceHFov": "77.48173522949219",
+        "SourceVFov": "53.263118743896484",
+        "SourceDFov": "86.82927703857422",
+        "ExposureTime": "0:00:00.000269",
+        "Sensitivity": "100",
+        "ColorTemperature": "5555",
+        "LensPosition": "0",
+        "SensorTemperature": "0.0",
+        "Fps": "10.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "confidence": {
+      "what": "per-pixel stereo match confidence (0-255), could mask bad depth on water",
+      "messages": 285,
+      "ratePerSec": 9.72,
+      "mbitPerSec": 79.91,
+      "bytesEach": 1024000,
+      "dropped": 8,
+      "latencyMsMedian": 90.2,
+      "fields": {
+        "Type": "Type.RAW8",
+        "Width": "1280",
+        "Height": "800",
+        "Stride": "1280",
+        "BytesPerPixel": "1.0",
+        "InstanceNum": "1",
+        "Category": "0",
+        "SourceWidth": "1280",
+        "SourceHeight": "800",
+        "SourceHFov": "77.49729919433594",
+        "SourceVFov": "53.279884338378906",
+        "SourceDFov": "86.84520721435547",
+        "ExposureTime": "0:00:00.000269",
+        "Sensitivity": "100",
+        "ColorTemperature": "5555",
+        "LensPosition": "0",
+        "SensorTemperature": "0.0",
+        "Fps": "10.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "imu": {
+      "what": "accelerometer (m/s^2), gyroscope (rad/s), magnetometer (uT)",
+      "messages": 2185,
+      "ratePerSec": 91.36,
+      "latencyMsMedian": 35.1,
+      "fields": {},
+      "notes": []
+    },
+    "system": {
+      "what": "camera health: chip temperatures, CPU and memory use",
+      "messages": 29,
+      "ratePerSec": 0.97,
+      "latencyMsMedian": 439855996.0,
+      "fields": {
+        "chipTempAvgC": 25.8,
+        "cpuAvgRaw": 0.236
+      },
+      "notes": []
+    }
+  },
+  "depthScene": {
+    "closestM": 0.95,
+    "farthestM": 63.88,
+    "p01M": 0.75,
+    "medianM": 2.5,
+    "p99M": 5.5,
+    "avgValidFrac": 0.622
+  },
+  "imu": {
+    "samples": 2185,
+    "ratePerSec": 91.2,
+    "accelMean": [
+      -0.2,
+      -9.686,
+      -0.136
+    ],
+    "accelMagnitude": 9.689,
+    "gyroStd": [
+      0.0017,
+      0.0007,
+      0.0006
+    ],
+    "magMean": [
+      78.61,
+      88.19,
+      81.62
+    ]
+  }
+}

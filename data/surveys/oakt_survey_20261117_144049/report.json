@@ -1,0 +1,209 @@
+{
+  "device": {
+    "deviceName": "OAK-T",
+    "productName": "OAK-T",
+    "deviceId": "14442C10212FE1D600",
+    "platform": "RVC2",
+    "bootloader": "0.0.28",
+    "connection": [
+      "connectionInterface.USB",
+      "connectionInterface.ETHERNET"
+    ],
+    "imuType": "BMI270",
+    "calibrationAvailable": true,
+    "eepromAvailable": true,
+    "depthaiVersion": "3.12.0",
+    "cameras": [
+      {
+        "additionalNames": "[]",
+        "calibrationResolution": "{width: 1920, height: 1080, minFps: 0.01, maxFps: 60, type: COLOR, fov: {x:0, y: 0, width: 1920, height: 1080}, hdr: 0, hfr: 0}",
+        "configs": [
+          {
+            "fov": "<depthai.Rect object at 0x000001ECFF8814B0>",
+            "hdr": "False",
+            "height": "1080",
+            "hfr": "False",
+            "maxFps": "60.0",
+            "minFps": "0.009999999776482582",
+            "type": "CameraSensorType.COLOR",
+            "width": "1920"
+          }
+        ],
+        "hasAutofocus": "False",
+        "hasAutofocusIC": "False",
+        "height": "1080",
+        "name": "color",
+        "orientation": "CameraImageOrientation.ROTATE_180_DEG",
+        "sensorName": "IMX462",
+        "socket": "CameraBoardSocket.CAM_A",
+        "supportedTypes": "[<CameraSensorType.COLOR: 0>]",
+        "width": "1920"
+      },
+      {
+        "additionalNames": "[]",
+        "calibrationResolution": "{width: 256, height: 192, minFps: 1, maxFps: 25, type: THERMAL, fov: {x:0, y: 0, width: 256, height: 192}, hdr: 0, hfr: 0}",
+        "configs": [
+          {
+            "fov": "<depthai.Rect object at 0x000001ECFEF242B0>",
+            "hdr": "False",
+            "height": "192",
+            "hfr": "False",
+            "maxFps": "25.0",
+            "minFps": "1.0",
+            "type": "CameraSensorType.THERMAL",
+            "width": "256"
+          }
+        ],
+        "hasAutofocus": "False",
+        "hasAutofocusIC": "False",
+        "height": "192",
+        "name": "thermal",
+        "orientation": "CameraImageOrientation.AUTO",
+        "sensorName": "TINY1C",
+        "socket": "CameraBoardSocket.CAM_E",
+        "supportedTypes": "[<CameraSensorType.THERMAL: 3>]",
+        "width": "256"
+      }
+    ],
+    "calibrationFile": "calibration_eeprom.json"
+  },
+  "seconds": 10.0,
+  "samplesSaved": 7,
+  "streams": {
+    "thermal_temperature": {
+      "what": "per-pixel temperature in deg C (float16), the real measurement",
+      "messages": 115,
+      "ratePerSec": 17.06,
+      "mbitPerSec": 13.53,
+      "bytesEach": 98304,
+      "dropped": 0,
+      "latencyMsMedian": 98.6,
+      "fields": {
+        "Type": "Type.GRAYF16",
+        "Width": "256",
+        "Height": "192",
+        "Stride": "512",
+        "BytesPerPixel": "2.0",
+        "InstanceNum": "4",
+        "Category": "0",
+        "SourceWidth": "256",
+        "SourceHeight": "192",
+        "SourceHFov": "69.22936248779297",
+        "SourceVFov": "54.79621887207031",
+        "SourceDFov": "81.57459259033203",
+        "ExposureTime": "0:00:00",
+        "Sensitivity": "0",
+        "ColorTemperature": "0",
+        "LensPosition": "0",
+        "SensorTemperature": "None",
+        "Fps": "0.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "thermal_color": {
+      "what": "8-bit grayscale preview of the same thermal frame, no new information",
+      "messages": 115,
+      "ratePerSec": 17.09,
+      "mbitPerSec": 13.56,
+      "bytesEach": 98304,
+      "dropped": 0,
+      "latencyMsMedian": 107.3,
+      "fields": {
+        "Type": "Type.YUV422i",
+        "Width": "256",
+        "Height": "192",
+        "Stride": "512",
+        "BytesPerPixel": "1.0",
+        "InstanceNum": "4",
+        "Category": "0",
+        "SourceWidth": "256",
+        "SourceHeight": "192",
+        "SourceHFov": "69.22936248779297",
+        "SourceVFov": "54.79621887207031",
+        "SourceDFov": "81.57459259033203",
+        "ExposureTime": "0:00:00",
+        "Sensitivity": "0",
+        "ColorTemperature": "0",
+        "LensPosition": "0",
+        "SensorTemperature": "None",
+        "Fps": "0.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "rgb": {
+      "what": "visible-light color camera (IMX462)",
+      "messages": 99,
+      "ratePerSec": 9.98,
+      "mbitPerSec": 111.5,
+      "bytesEach": 1382400,
+      "dropped": 0,
+      "latencyMsMedian": 67.7,
+      "fields": {
+        "Type": "Type.NV12",
+        "Width": "1280",
+        "Height": "720",
+        "Stride": "1280",
+        "BytesPerPixel": "1.0",
+        "InstanceNum": "0",
+        "Category": "0",
+        "SourceWidth": "1920",
+        "SourceHeight": "1080",
+        "SourceHFov": "68.94001770019531",
+        "SourceVFov": "42.257225036621094",
+        "SourceDFov": "76.4526138305664",
+        "ExposureTime": "0:00:00.030000",
+        "Sensitivity": "1600",
+        "ColorTemperature": "6500",
+        "LensPosition": "-1",
+        "SensorTemperature": "None",
+        "Fps": "10.0",
+        "SensorMode": "0"
+      },
+      "notes": []
+    },
+    "imu": {
+      "what": "accelerometer (m/s^2) and gyroscope (rad/s)",
+      "messages": 995,
+      "ratePerSec": 99.81,
+      "latencyMsMedian": 20.4,
+      "fields": {},
+      "notes": []
+    },
+    "system": {
+      "what": "camera health: chip temperature, CPU and memory use",
+      "messages": 10,
+      "ratePerSec": 0.99,
+      "dropped": 0,
+      "latencyMsMedian": 439632876.4,
+      "fields": {
+        "chipTempAvgC": 38.4,
+        "cssCpuPct": 78.0
+      },
+      "notes": []
+    }
+  },
+  "thermalScene": {
+    "coldestC": -30.2,
+    "hottestC": 40.5,
+    "p01C": 19.0,
+    "medianC": 20.5,
+    "p99C": 22.5
+  },
+  "imu": {
+    "samples": 995,
+    "ratePerSec": 100.7,
+    "accelMean": [
+      -0.001,
+      9.73,
+      0.11
+    ],
+    "accelMagnitude": 9.731,
+    "gyroStd": [
+      0.0026,
+      0.001,
+      0.001
+    ]
+  }
+}

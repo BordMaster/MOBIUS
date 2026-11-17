@@ -1,0 +1,110 @@
+{
+  "device": {
+    "broadcastCode": "unknown (discovery skipped)",
+    "deviceType": "unknown (discovery skipped)",
+    "sensorIp": "192.168.1.67",
+    "hostIp": "192.168.1.230",
+    "ports": "cmd 56001, data 57001, imu 58001",
+    "firmware": "03.08.0000",
+    "probes": {
+      "extrinsics": {
+        "rollDeg": 0.0,
+        "pitchDeg": 0.0,
+        "yawDeg": 0.0,
+        "xMm": 0,
+        "yMm": 0,
+        "zMm": 0
+      },
+      "fanState": {
+        "on": 1
+      },
+      "returnMode": "no answer",
+      "imuPushFrequency": "no answer",
+      "ipInfo": {
+        "mode": "static",
+        "ip": "192.168.1.67"
+      }
+    },
+    "workState": "Normal"
+  },
+  "seconds": 30.0,
+  "samplesSaved": 28,
+  "streams": {
+    "point_cloud": {
+      "what": "x, y, z (mm) plus reflectivity 0-255 for every laser shot, the real measurement",
+      "messages": 28388,
+      "ratePerSec": 999.69,
+      "mbitPerSec": 10.54,
+      "bytesEach": 1318,
+      "dropped": 0,
+      "packetSpacingMs": 1.0,
+      "pointsPerSec": 99950,
+      "deviceSpanSec": 28.401,
+      "fields": {
+        "dataType": "0 (Cartesian, single return)",
+        "pointBytes": 13,
+        "pointsPerPacket": 100,
+        "timestampType": "0 (no sync, ns since power-on)",
+        "packetVersion": 5,
+        "slot": 1,
+        "lidarId": 1,
+        "statusCodesSeen": "0x00000000"
+      },
+      "notes": [
+        "timestamps count from sensor power-on (no PPS/GPS/PTP sync), so latency against the laptop clock can not be measured"
+      ]
+    },
+    "status": {
+      "what": "sensor health from the 1 Hz heartbeat: work state, temperature, voltage, motor, window, fan",
+      "messages": 29,
+      "ratePerSec": 0.96,
+      "fields": {
+        "workState": "Normal",
+        "rainFogSuppression": 0,
+        "temp": 0,
+        "volt": 0,
+        "motor": 0,
+        "dirty": 0,
+        "firmware": 0,
+        "pps": 0,
+        "device": 0,
+        "fan": 0,
+        "selfHeat": 0,
+        "ptp": 0,
+        "timeSync": 0,
+        "system": 0
+      },
+      "notes": []
+    },
+    "imu": {
+      "what": "gyroscope (rad/s) and accelerometer (g), only sent by Livox models that have an IMU",
+      "messages": 0,
+      "fields": {},
+      "notes": []
+    }
+  },
+  "cloudScene": {
+    "shots": 2838800,
+    "returns": 2421940,
+    "returnPct": 85.3,
+    "nearestM": 0.999,
+    "farthestM": 3.66,
+    "p01M": 1.05,
+    "medianM": 2.55,
+    "p99M": 3.15,
+    "reflMean": 31.8,
+    "reflP99": 150,
+    "retroPct": 0.11,
+    "maxOffAxisDeg": 19.69
+  },
+  "imu": {},
+  "onTarget": {
+    "5 m": 655.9,
+    "10 m": 164.0,
+    "25 m": 26.2,
+    "50 m": 6.6,
+    "100 m": 1.6,
+    "200 m": 0.4
+  },
+  "imuCheck": "no IMU data received (IMU frequency query: no answer)"
+}
