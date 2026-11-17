@@ -8,7 +8,8 @@
   },
   "mid40": {
     "sensorIp": "192.168.1.67",
-    "hostIp": "192.168.1.230"
+    "hostIp": "192.168.1.230",
+    "sliceS": 0.1
   },
   "thermal": {
     "minValidMedianC": -10.0,
@@ -23,10 +24,24 @@
     "minElDeg": null,
     "maxElDeg": null
   },
+  "lidar": {
+    "windowS": 1.0,
+    "minRangeM": 1.0,
+    "maxRangeM": 120.0,
+    "zMinM": null,
+    "zMaxM": null,
+    "cellM": 0.2,
+    "closeCells": 1,
+    "minPoints": 3,
+    "maxSizeM": 1.5,
+    "scorePoints": 20,
+    "retroReflectivity": 150
+  },
   "tracker": {
     "gateDeg": 3.0,
     "confirmHits": 3,
     "confirmWindowS": 0.5,
-    "dropAfterS": 1.0
+    "dropAfterS": 1.0,
+    "rangeGateM": 2.0
   }
 }

@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mobius.config import loadConfig, recordingsDir
 from mobius.detectors.thermal import ThermalDetector
-from mobius.recorder import Recorder
-from mobius.sources.replay import findRecording, paceFrames, readMarkers, replayFrames
+from mobius.recorder import THERMAL, Recorder
+from mobius.sources.replay import findRecording, paceFrames, readMarkers, recordingSensor, replayFrames
 from mobius.sources.samples import sampleFrames
 from mobius.tracker import Tracker
 
@@ -32,6 +32,8 @@ def openSource(args, config):
         outDir = findRecording(args.replay, recordingsDir(config))
         if outDir is None:
             sys.exit(f"{args.replay} is not a recording folder (no meta.json there or in {recordingsDir(config)})")
+        if recordingSensor(outDir) != THERMAL:
+            sys.exit(f"{outDir} is a {recordingSensor(outDir)} recording, use tools/run_mid40.py for it")
         frames, version = replayFrames(outDir), None
     elif args.samples:
         outDir = Path(args.samples)

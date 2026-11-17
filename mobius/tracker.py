@@ -11,6 +11,7 @@ class Track:
         self.trackId = None
         self.azDeg = det.azDeg
         self.elDeg = det.elDeg
+        self.rangeM = det.rangeM
         self.tLast = tHost
         self.hits = [tHost]
 
@@ -29,7 +30,7 @@ class Tracker:
         for d, det in enumerate(detections):
             for t, track in enumerate(self.tracks):
                 dist = angularDistanceDeg(det.azDeg, det.elDeg, track.azDeg, track.elDeg)
-                if dist <= s["gateDeg"]:
+                if dist <= s["gateDeg"] and self.rangeOk(det, track):
                     pairs.append((dist, d, t))
         pairs.sort()
 
@@ -47,6 +48,8 @@ class Tracker:
                 continue
             track.azDeg = det.azDeg
             track.elDeg = det.elDeg
+            if det.rangeM is not None:
+                track.rangeM = det.rangeM
             track.tLast = tHost
             track.hits = [h for h in track.hits if tHost - h <= s["confirmWindowS"]] + [tHost]
             if track.trackId is None and len(track.hits) >= s["confirmHits"]:
@@ -54,6 +57,13 @@ class Tracker:
                 self.nextId += 1
             det.trackId = track.trackId
         return detections
+
+    # only when the setting is there and both sides have a range (thermal has none)
+    def rangeOk(self, det, track):
+        gate = self.settings.get("rangeGateM")
+        if gate is None or det.rangeM is None or track.rangeM is None:
+            return True
+        return abs(det.rangeM - track.rangeM) <= gate
 
     def confirmedIds(self):
         return [t.trackId for t in self.tracks if t.trackId is not None]

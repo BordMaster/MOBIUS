@@ -5,10 +5,10 @@ MOBIUS (MOB Identification & Unified Sensing) is the perception system for MOB-S
 Three sensors each get their own person detector, and the detections are then fused by bearing:
 
 - Luxonis OAK-T: thermal (256x192) + color. Finds the target at range.
-- Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range.
+- Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range and gives its range.
 - Luxonis OAK 4 D Pro: color + stereo depth, runs a neural net on the camera. Confirms the target and ranges it up close.
 
-Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app with the Thermal tab (done), Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
+Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app with the Thermal tab (done), Mid-40 detector + recorder/replay (done headless, not yet run on the sensor; its app tab is next), OAK 4 detector, fusion. Build only the stage that was asked for.
 
 ## Rules
 
@@ -17,7 +17,7 @@ Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app
 - There is no sensor hardware in a Claude session. Anything that touches a sensor can't be run, so never claim it was tested. Say what was checked instead (compiles, imports, `--help`, ran on samples).
 - The repo is public and shared with teammates. Never commit anything under a `samples/` folder (the photos show people's faces) or `data/recordings/`. Recordings are about 1.6 MB per second and the dev laptop's repo is in a synced folder, so `recordingsDir` in `config/local.json` can point outside the repo. Keep personal paths out of tracked files.
 - `Year_1_Code/` is last year's ROS workspace by another student (github.com/Taba6704). It is gitignored reference material. Read it if useful, never modify or commit it.
-- All detector and tracker thresholds live in `config/default.json`. No magic numbers in the detector.
+- All detector and tracker thresholds live in `config/default.json`. No magic numbers in the detectors.
 
 ## Code style
 
@@ -43,6 +43,7 @@ Match the survey scripts in `tools/surveys/`.
 .venv\Scripts\python.exe -m app --samples data/surveys/oakt_survey_20261105_152715
 .venv\Scripts\python.exe tools/run_oakt.py --samples data/surveys/oakt_survey_20261105_152715 --noShow
 .venv\Scripts\python.exe tools/run_oakt.py --replay <folder path, or folder name in recordingsDir> --noShow
+.venv\Scripts\python.exe tools/run_mid40.py --samples data/surveys/mid40_survey_20261110_152650 --noShow
 ```
 
 ## Layout
@@ -51,18 +52,20 @@ Match the survey scripts in `tools/surveys/`.
 - `mobius/geometry.py`: `pixelToBearing` (pinhole) and `xyzToBearing` (Livox frame).
 - `mobius/specs.py`: measured sensor constants from the surveys.
 - `mobius/config.py`: `loadConfig()` reads `config/default.json`, overridden by the gitignored `config/local.json`. OAK 4 address `null` means auto-discover. `recordingsDir(config)` returns the recordings folder: the `recordingsDir` setting, default `data/recordings`, relative paths taken from the repo root.
-- `mobius/sources/`: frame sources. Each is a generator of `ThermalFrame` (`seq`, `tHost`, `tDevice`, `temps` as float32 deg C, 192 rows x 256 columns).
+- `mobius/sources/`: frame sources. The thermal ones are generators of `ThermalFrame` (`seq`, `tHost`, `tDevice`, `temps` as float32 deg C, 192 rows x 256 columns), the lidar ones of `LidarFrame` (see Lidar pipeline). Both classes are in `frame.py`.
   - `oakt.py`: `oaktFrames(ip, yieldIdle=False)`, live. The only module that imports depthai, so import it lazily.
-  - `replay.py`: `replayFrames(folder)`, `Recording(folder)` (random access: `len()`, `[i]`, `close()`), `paceFrames(frames)`, `readMarkers(folder)`, `findRecording(name, root)` (a path, or a folder name inside the recordings folder).
-  - `samples.py`: `sampleFrames(folder)` for `data/surveys/oakt_survey_*/samples/*_thermal.npy`.
-- `mobius/recorder.py`: `Recorder` writes `<recordingsDir>/<name>_<timestamp>/`. The folder is created on the first frame, never before, so a failed connection leaves no empty folder.
+  - `mid40.py`: `mid40Frames(sensorIp, hostIp, sliceS, yieldIdle=False, ports=None)`, live lidar. Plain sockets, no vendor SDK.
+  - `replay.py`: `replayFrames(folder)` (either sensor), `Recording(folder)` and `LidarRecording(folder)` (random access: `len()`, `[i]`, `close()`), `openRecording(folder)`, `recordingSensor(folder)`, `paceFrames(frames)`, `readMarkers(folder)`, `findRecording(name, root)` (a path, or a folder name inside the recordings folder).
+  - `samples.py`: `sampleFrames(folder)` for `data/surveys/oakt_survey_*/samples/*_thermal.npy`, and `lidarSampleFrames(folder)` for `data/surveys/mid40_survey_*/samples/*_cloud.npy` (float32 N x 4 in metres, the returns of one second, saved once a second, no shot count).
+- `mobius/recorder.py`: `Recorder(name, config, sensor="oakt" or "mid40")` writes `<recordingsDir>/<name>_<timestamp>/`. The folder is created on the first frame, never before, so a failed connection leaves no empty folder.
 - `mobius/detectors/thermal.py`: `ThermalDetector(settings).detect(frame)` returns a list of `Detection`. `detector.info` holds `valid`, `medianC`, `noiseC`, `thresholdC` for the last frame.
-- `mobius/tracker.py`: `Tracker(settings).update(detections, tHost)` sets `trackId` on confirmed detections. Works for any sensor.
-- `tools/run_oakt.py`: runs detector + tracker on live, replay, or samples. The only place `cv2.imshow` is used.
+- `mobius/detectors/lidar.py`: `LidarDetector(settings).detect(frame)` takes one slice and returns a list of `Detection` with `rangeM`.
+- `mobius/tracker.py`: `Tracker(settings).update(detections, tHost)` sets `trackId` on confirmed detections. Works for any sensor. Optional `rangeGateM`.
+- `tools/run_oakt.py` and `tools/run_mid40.py`: run a detector + tracker on live, replay, or samples. The only places `cv2.imshow` is used.
 - `app/`: the desktop app, see Desktop app below.
 - `tools/surveys/`: survey scripts and thermal viewers. They write to `data/surveys/<name>_<timestamp>/`.
 - `data/surveys/`: survey outputs. Reports, csv, and json are tracked; `samples/` is not.
-- `tests/`: pytest. The survey-samples test skips when the samples are not on the machine.
+- `tests/`: pytest. The survey-samples tests skip when the samples are not on the machine. `fake_mid40.py` is the fake lidar the tests talk to.
 
 ## Conventions
 
@@ -85,6 +88,25 @@ Match the survey scripts in `tools/surveys/`.
 - The defaults (`kSigma` 4, `minDeltaC` 2.0, `maxAreaPx` 400, `scoreSpanC` 4.0, `gateDeg` 3.0, `dropAfterS` 1.0) come from indoor frames or are first guesses. They will change once there is water data.
 - The live source (`mobius/sources/oakt.py`) was run on the camera in three indoor bench runs in November 2026, reported as working with no changes needed. Nothing has been run over water.
 
+## Lidar pipeline
+
+- The Mid-40 has no frames. 100,000 shots per second arrive as 1000 UDP packets of 100 points (x, y, z in mm, reflectivity 0-255, single return; a shot with no return is 0, 0, 0). The source cuts the stream into `LidarFrame` slices of `mid40.sliceS` (0.1 s) by host time.
+- `LidarFrame`: `seq`, `tHost` (`time.monotonic()` when the slice closed), `tDevice` (first packet of the slice, seconds since sensor power-on), `points` float32 N x 4 (x, y, z in metres, reflectivity) holding real returns only, `nShots`, `nReturns`, `status` (the status code from the packet header). `nShots` is None when the source does not know it (survey samples).
+- `mobius/sources/mid40.py`: `mid40Frames(sensorIp, hostIp, sliceS, yieldIdle, ports)`. One reader thread sends the 1 Hz heartbeat, reads packets and builds slices. `sensorIp` None means discover by broadcast. Stopping sends stop sampling and disconnect, then closes the sockets. Errors (ports, handshake, sensor state, no point packets for 5 s) are raised to the caller as RuntimeError.
+- The protocol code in `mid40.py` (framing, CRC16 seed 0x4C49, CRC32 seed 0x564F580A, discovery, handshake, heartbeat, start/stop sampling, point packets) is a copy of `tools/surveys/mid40_survey.py`, which ran on the real sensor. `tests/test_mid40_source.py` checks the two agree. Do not rewrite it from memory, and do not change the survey script.
+- Ports: broadcast 55000, sensor 65000, host cmd 56001, data 57001, imu 58001 (`mid40.PORTS`). `ports=` overrides them; the tests use free localhost ports.
+- `tests/fake_mid40.py` is a fake sensor for the tests, built from the survey script's framing code. It answers the handshake and heartbeat and sends point packets. It proves the source's logic, not that the real sensor accepts it.
+- The detector must behave the same live and on a recording. Points are float32 metres made from the sensor's integer mm by `lidarPoints`; a recording stores the mm (`lidarRaw`) and replay runs them through `lidarPoints` again, so the values are identical. Points that were never on the 1 mm grid do not round-trip exactly.
+- Lidar recording folder: `points.bin` (13-byte records: x, y, z int32 mm, reflectivity uint8, returns only), `frames.csv` (`seq`, `tHost`, `tDevice`, `nShots`, `nReturns`, `status`, `pointStart` = index of the slice's first point), `markers.csv`, `meta.json` (`sensor` is `mid40`), `detections.jsonl` from the run tool. `meta.json`'s `sensor` decides how a folder is read: `openRecording` and `replayFrames` handle both, `Recording` is thermal only, `LidarRecording` is lidar only, and each raises ValueError on the other kind.
+- Detector steps (`mobius/detectors/lidar.py`): keep the slices of the last `windowS`; range gate and optional height band; top-down grid of `cellM` cells (x forward, y left); close `closeCells`-cell gaps; connected cells are a group; drop groups under `minPoints` or with a footprint over `maxSizeM`; one Detection per group, sorted by point count.
+- `extra` on a lidar detection: `nPoints`, `minM` and `extentM` as [x, y, z] (the group's box), `meanRefl`, `maxRefl`, `nRetro`. az, el and `rangeM` come from the centroid, `widthDeg`/`heightDeg` from the spread of the points' bearings.
+- `detector.info`: `windowPoints`, `gatedPoints`, `shots`, `returns`, `returnFraction`, `groups`, `droppedSmall`, `droppedSize`. `detector.cloud` is the gated window (for drawing). The window restarts when `tHost` goes backwards; `reset()` clears it.
+- Known limit: collecting points for a second assumes the sensor is not turning. On the boat a yaw of 10 degrees per second smears a target at 50 m across almost 9 m, more than `maxSizeM`, so it would be dropped. This needs motion compensation from the GPS compass heading before it works under way. Bench and pool tests are static, so it is fine for now.
+- Grouping is top-down, so anything standing on a surface that returns (floor, pool deck) joins that surface and is dropped with it. Indoors the whole room is one group: the survey samples give 0 detections with the defaults, and about one per sample with `zMinM` 0.0, `zMaxM` 1.0. Do not tune the defaults to indoor data.
+- The lidar defaults (`windowS` 1.0, `cellM` 0.2, `minPoints` 3, `maxSizeM` 1.5, `scorePoints` 20, `closeCells` 1, tracker `rangeGateM` 2.0) are first guesses. The survey estimated about 26 shots per second on a 0.25 m target at 25 m and about 7 at 50 m.
+- The tracker's `rangeGateM` applies only when both the track and the detection have a range, so thermal tracking is unchanged.
+- Not yet run on the sensor: all of `mobius/sources/mid40.py` against the real Mid-40 (connection, heartbeat, slices, stopping), `tools/run_mid40.py` live, and its `--show` window and `m` key.
+
 ## Desktop app
 
 - `app/` is the development UI (PySide6 widgets, no web views). It is not for the boat. `mobius/` must never import from `app/` or from PySide6; `tests/test_session.py` checks that in a subprocess.
@@ -102,6 +124,7 @@ Match the survey scripts in `tools/surveys/`.
 
 - OAK-T thermal reads about -30 C for roughly the first 5 s after start (80 of 435 frames in the survey). Frame spacing is uneven (58 ms median, up to 650 ms).
 - OAK cameras accept one connection at a time. OAK Viewer must be closed.
-- Mid-40: discovery broadcast is on UDP 55000, so Livox Viewer must be closed. Norton firewall blocks it on the dev laptop. No IMU. Timestamps count from power-on, with no shared clock with the OAKs.
+- Mid-40 setup: the laptop's Ethernet adapter needs a static address on the sensor's subnet (config has sensor 192.168.1.67 and host 192.168.1.230). Livox Viewer must be closed because it holds UDP 55000, the discovery broadcast port. Norton firewall blocks the sensor on the dev laptop until python is allowed.
+- Mid-40: no IMU. Timestamps count from power-on, with no shared clock with the OAKs. In the survey the device timestamp jumped by about 298 s a few packets after sampling started, so do not difference `tDevice` across the start.
 - Water: thermal only sees what is above the surface. The lidar gets almost no return from water, so over water the cloud is mostly empty and returns are the signal.
 - Existing recorded samples are all indoors. No over-water data exists yet.

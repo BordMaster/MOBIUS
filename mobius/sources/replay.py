@@ -5,8 +5,9 @@ from pathlib import Path
 
 import numpy as np
 
-from mobius.recorder import FRAME_DTYPE, FRAMES_FILE, MARKERS_FILE, META_FILE, THERMAL_FILE
-from mobius.sources.frame import ThermalFrame
+from mobius.recorder import (FRAME_DTYPE, FRAMES_FILE, LIDAR, MARKERS_FILE, META_FILE, POINTS_FILE, THERMAL,
+                             THERMAL_FILE)
+from mobius.sources.frame import LIDAR_POINT_DTYPE, LidarFrame, ThermalFrame, lidarPoints
 
 
 # A recording can be given as a path or as just its folder name inside the recordings folder.
@@ -21,6 +22,14 @@ def readMeta(folder):
     return json.loads((Path(folder) / META_FILE).read_text())
 
 
+def recordingSensor(folder):
+    return readMeta(folder).get("sensor", THERMAL)
+
+
+def number(text, kind=float):
+    return kind(text) if text else None
+
+
 def readMarkers(folder):
     path = Path(folder) / MARKERS_FILE
     if not path.exists():
@@ -29,10 +38,12 @@ def readMarkers(folder):
         return [(float(row["tHost"]), row["note"]) for row in csv.DictReader(f)]
 
 
-# Random access to a recording: len(recording) frames, recording[i] is a ThermalFrame.
+# Random access to a thermal recording: len(recording) frames, recording[i] is a ThermalFrame.
 class Recording:
     def __init__(self, folder):
         self.folder = Path(folder)
+        if recordingSensor(self.folder) != THERMAL:
+            raise ValueError(f"{self.folder} is a {recordingSensor(self.folder)} recording, not a thermal one")
         shape = readMeta(self.folder)["frameShape"]
         with open(self.folder / FRAMES_FILE, newline="") as f:
             self.rows = list(csv.DictReader(f))
@@ -52,16 +63,57 @@ class Recording:
         if not 0 <= i < self.count:
             raise IndexError(i)
         row = self.rows[i]
-        tDevice = float(row["tDevice"]) if row["tDevice"] else None
-        return ThermalFrame(int(row["seq"]), float(row["tHost"]), tDevice, self.data[i].astype(np.float32))
+        return ThermalFrame(int(row["seq"]), float(row["tHost"]), number(row["tDevice"]),
+                            self.data[i].astype(np.float32))
 
     def close(self):
         self.count = 0
         self.data = None
 
 
+# The same for a lidar recording: recording[i] is a LidarFrame. A slice whose points were
+# cut off by a crash is left out.
+class LidarRecording:
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        if recordingSensor(self.folder) != LIDAR:
+            raise ValueError(f"{self.folder} is a {recordingSensor(self.folder)} recording, not a lidar one")
+        with open(self.folder / FRAMES_FILE, newline="") as f:
+            self.rows = list(csv.DictReader(f))
+        onDisk = (self.folder / POINTS_FILE).stat().st_size // LIDAR_POINT_DTYPE.itemsize
+        self.count = 0
+        for row in self.rows:
+            if int(row["pointStart"]) + int(row["nReturns"]) > onDisk:
+                break
+            self.count += 1
+        self.data = None
+        if onDisk:
+            self.data = np.memmap(self.folder / POINTS_FILE, dtype=LIDAR_POINT_DTYPE, mode="r", shape=(onDisk,))
+
+    def __len__(self):
+        return self.count
+
+    def __getitem__(self, i):
+        if not 0 <= i < self.count:
+            raise IndexError(i)
+        row = self.rows[i]
+        start, n = int(row["pointStart"]), int(row["nReturns"])
+        points = lidarPoints(self.data[start:start + n]) if n else np.zeros((0, 4), np.float32)
+        return LidarFrame(int(row["seq"]), float(row["tHost"]), number(row["tDevice"]), points,
+                          number(row["nShots"], int), n, int(row["status"]))
+
+    def close(self):
+        self.count = 0
+        self.data = None
+
+
+def openRecording(folder):
+    return LidarRecording(folder) if recordingSensor(folder) == LIDAR else Recording(folder)
+
+
+# Frames of a recording from either sensor, in order.
 def replayFrames(folder):
-    recording = Recording(folder)
+    recording = openRecording(folder)
     try:
         for i in range(len(recording)):
             yield recording[i]

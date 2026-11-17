@@ -93,3 +93,39 @@ def testWorksAcrossSensors():
     for i, sensor in enumerate(sensors):
         dets = tracker.update([makeDet(4.0, 1.0, i * FRAME_S, sensor)], i * FRAME_S)
     assert dets[0].trackId is not None
+
+
+def stepRanges(tracker, tHost, *targets):
+    dets = [Detection("mid40", tHost, az, 0.0, 0.5, 0.5, 0.8, rangeM=rangeM) for az, rangeM in targets]
+    return tracker.update(dets, tHost)
+
+
+def testRangeGateKeepsTargetsOnTheSameBearingApart():
+    tracker = Tracker({**SETTINGS, "rangeGateM": 2.0})
+    for i in range(3):
+        dets = stepRanges(tracker, 50.0 + i * FRAME_S, (5.0, 20.0 if i % 2 == 0 else 30.0))
+        assert dets[0].trackId is None
+    assert sorted(t.rangeM for t in tracker.tracks) == [20.0, 30.0]
+
+    both = Tracker({**SETTINGS, "rangeGateM": 2.0})
+    for i in range(4):
+        dets = stepRanges(both, 50.0 + i * FRAME_S, (5.0, 20.0 + 0.3 * i), (5.0, 30.0))
+    assert sorted(d.trackId for d in dets) == [1, 2]
+    assert sorted(round(t.rangeM, 1) for t in both.tracks) == [20.9, 30.0]
+
+
+def testWithoutARangeGateOnlyTheBearingCounts():
+    for settings in ({**SETTINGS, "rangeGateM": None}, {k: v for k, v in SETTINGS.items() if k != "rangeGateM"}):
+        tracker = Tracker(settings)
+        for i in range(3):
+            dets = stepRanges(tracker, 50.0 + i * FRAME_S, (5.0, 20.0 if i % 2 == 0 else 30.0))
+        assert dets[0].trackId == 1
+
+
+def testRangeGateIsSkippedWhenOneSideHasNoRange():
+    tracker = Tracker({**SETTINGS, "rangeGateM": 2.0})
+    stepRanges(tracker, 50.0, (5.0, 20.0))
+    step(tracker, 50.0 + FRAME_S, (5.0, 0.0))
+    dets = stepRanges(tracker, 50.0 + 2 * FRAME_S, (5.0, 20.5))
+    assert dets[0].trackId == 1
+    assert tracker.tracks[0].rangeM == 20.5

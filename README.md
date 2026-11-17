@@ -9,19 +9,19 @@ Three sensors each run their own person detector. Every detector reports where t
 | Sensor | Data | Job |
 | --- | --- | --- |
 | Luxonis OAK-T | thermal (256x192) + color | Find the target at range. A person's head is warm against cold water. |
-| Livox Mid-40 lidar | point cloud, 38.4 deg circular field of view | Find the target at range. Water returns almost nothing, so anything that does return stands out. A Livox HAP replaces it later. |
+| Livox Mid-40 lidar | point cloud, 38.4 deg circular field of view | Find the target at range and give its range. Water returns almost nothing, so anything that does return stands out. A Livox HAP replaces it later. |
 | Luxonis OAK 4 D Pro | color + stereo depth, runs a neural net on the camera | Confirm the target and measure its range up close. |
 
 ## Status
 
-Stage 3 of the roadmap: the OAK-T thermal detector with recording and replay, and a desktop app to view, tune and record it. There is no ROS, lidar, or OAK 4 code yet.
+Stage 4 of the roadmap: the OAK-T thermal detector and the Mid-40 lidar detector, each with recording and replay, and a desktop app for the thermal camera. There is no ROS, OAK 4, or fusion code yet.
 
 Roadmap:
 
 1. Foundation (done)
 2. OAK-T detector + recorder/replay (done)
-3. Desktop app, Thermal tab (this stage)
-4. Mid-40 detector
+3. Desktop app, Thermal tab (done)
+4. Mid-40 detector + recorder/replay (this stage; its app tab comes next)
 5. OAK 4 detector
 6. Fusion
 
@@ -30,7 +30,9 @@ What has and has not been run:
 - The detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
 - The live camera source has been run against the camera on the bench, indoors, with `tools/run_oakt.py`.
 - The desktop app has been run on the survey samples, and by hand on a real display with the camera, indoors.
-- The detector thresholds come from indoor frames. There is no over-water data yet, so expect them to change.
+- The Mid-40 source, detector, recorder and replay are covered by tests, including a fake sensor on localhost that speaks the Livox protocol. They have **not** been run on the real Mid-40 yet. The protocol code is copied from the survey script, which did run on it.
+- The lidar detector has been run on the indoor survey samples. With the default settings it finds nothing there, see [Running the lidar detector](#running-the-lidar-detector).
+- The detector thresholds come from indoor frames or are first guesses. There is no over-water data yet, so expect them to change.
 
 Development is on Windows in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble. Everything under `mobius/` runs headless with no ROS or GUI imports, so it can be wrapped for either. The desktop app in `app/` is for development only and stays off the boat.
 
@@ -113,6 +115,70 @@ Replay gives the detector the same arrays and timestamps the camera gave, so res
 
 Replay uses the current config, not the one stored in `meta.json`. To tune, change a value in `config/local.json` and replay again.
 
+## Running the lidar detector
+
+`tools/run_mid40.py` runs the Mid-40 detector and the tracker. It has the same options as `tools/run_oakt.py`.
+
+```powershell
+python tools/run_mid40.py --show                                                       # live sensor
+python tools/run_mid40.py --record pool_10m --show                                     # live, and save a recording
+python tools/run_mid40.py --replay pool_10m_<timestamp> --show --paced                 # a recording
+python tools/run_mid40.py --samples data/surveys/mid40_survey_20261110_152650 --noShow # old survey samples
+```
+
+### Connecting the Mid-40
+
+- Give the PC's Ethernet port a static address on the sensor's subnet. The config expects the sensor at 192.168.1.67 and the PC at 192.168.1.230 (mask 255.255.255.0). If yours differ, set `mid40.sensorIp` and `mid40.hostIp` in `config/local.json`, or pass `--ip` and `--hostIp`.
+- Close Livox Viewer. The sensor talks to one program at a time, and the viewer also holds UDP 55000, the port the sensor announces itself on.
+- Let Python through the firewall for UDP. On the dev laptop Norton blocks the sensor until it is allowed.
+- `--discover` ignores the configured sensor address and uses the first sensor heard on UDP 55000.
+
+A connection problem ends the run with one line saying which step failed (ports, handshake, sensor state, or no point packets).
+
+### What you see
+
+`--show` opens one window with two views. Press `q` to quit, and `m` to add a marker when recording (type the note in the terminal).
+
+- Left, the front view: every return of the last second by azimuth and elevation, brighter when nearer. The circle is the sensor's 38.4 degree field of view.
+- Right, the top-down view: the same returns from above, sensor at the bottom, with range rings. Every kept group has a box and its range. A confirmed track is green and shows its id.
+- The bar on top: share of shots that returned, returns in the window, groups found, groups dropped as too big, detections, and slices per second.
+
+`--noShow` prints one line per second with the same numbers and the detection with the most points. `--viewRangeM 30` fixes the range of the top-down view.
+
+### How the detector works
+
+The Mid-40 does not scan in frames. It fills its cone a little more every moment, so the source cuts the stream into slices of 0.1 s and the detector works on all returns of the last second.
+
+1. Keep the returns between `minRangeM` and `maxRangeM`, and inside the height band if one is set.
+2. Drop them into a top-down grid of 0.2 m cells, close one-cell gaps, and group the cells that touch.
+3. Keep a group with at least `minPoints` returns whose footprint is no bigger than `maxSizeM`. A head and shoulders are small; a wall, a pool deck or a shoreline is big.
+4. Each kept group is one detection with bearing, range, size and reflectivity. `nRetro` counts returns bright enough to be retroreflective tape, like on a life jacket.
+
+Over water almost nothing returns, so whatever does return stands out. Indoors it is the opposite: floor, walls and ceiling join into one big group and are dropped, and so is a person standing on that floor. On the indoor survey samples the default settings give no detections. For a bench test, set a height band that cuts out the floor and ceiling, for example `"lidar": { "zMinM": 0.0, "zMaxM": 1.0 }` in `config/local.json`.
+
+The one-second window assumes the sensor is not turning. That holds on a bench or a pool side. On the boat it will need the heading to line the slices up.
+
+### Lidar recordings
+
+`--record` writes the same kind of folder as the thermal tool, in `recordingsDir`. Over water a recording is small, because only returns are stored. Indoors it is about 1.3 MB per second.
+
+| File | Content |
+| --- | --- |
+| `points.bin` | every return as the sensor sent it: x, y, z as int32 mm and reflectivity as uint8, 13 bytes each |
+| `frames.csv` | one row per slice: `seq`, `tHost`, `tDevice`, `nShots`, `nReturns`, `status`, and `pointStart`, the index of the slice's first point in `points.bin` |
+| `markers.csv` | `tHost` and the note for each marker |
+| `meta.json` | sensor, point format, start time, slice and point counts, and the config used |
+| `detections.jsonl` | what the detector found, rewritten on every replay |
+
+To open the points yourself:
+
+```python
+import numpy as np
+points = np.memmap("points.bin", dtype=[("x", "<i4"), ("y", "<i4"), ("z", "<i4"), ("refl", "u1")], mode="r")
+```
+
+`--replay` works on a lidar recording the same way as on a thermal one. Each tool refuses the other sensor's recordings.
+
 ## Desktop app
 
 A development tool for looking at a sensor, tuning its detector, and recording data. It is not part of the boat system: it lives in `app/`, and nothing under `mobius/` depends on it. It has one tab so far, Thermal. The Mid-40 and OAK 4 get their own tabs in later stages.
@@ -187,7 +253,29 @@ Thermal detector (`thermal`):
 | `scoreSpanC` | 4.0 | Score reaches 1.0 when the peak is this far above the threshold. |
 | `minElDeg`, `maxElDeg` | `null` | Ignore everything below / above these elevations. Off by default. |
 
-Tracker (`tracker`):
+Lidar source (`mid40`):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `sensorIp`, `hostIp` | see above | The sensor, and the PC Ethernet port it is plugged into. |
+| `sliceS` | 0.1 | Length of the slices the point stream is cut into, in seconds. |
+
+Lidar detector (`lidar`):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `windowS` | 1.0 | The detector works on the returns of the last this many seconds. |
+| `minRangeM` | 1.0 | Ignore returns nearer than this, such as the boat's own structure. |
+| `maxRangeM` | 120.0 | Ignore returns farther than this. |
+| `zMinM`, `zMaxM` | `null` | Ignore returns below / above these heights in the sensor frame. Off by default. |
+| `cellM` | 0.2 | Cell size of the top-down grid the returns are grouped on. |
+| `closeCells` | 1 | Gaps of this many cells inside a group are closed. 0 turns it off. |
+| `minPoints` | 3 | Fewest returns a group needs. |
+| `maxSizeM` | 1.5 | Largest footprint (forward or sideways) of a group that is kept. |
+| `scorePoints` | 20 | Score reaches 1.0 at this many returns. |
+| `retroReflectivity` | 150 | Returns brighter than this count as retroreflective (`nRetro`). |
+
+Tracker (`tracker`), shared by both detectors:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -195,6 +283,7 @@ Tracker (`tracker`):
 | `confirmHits` | 3 | Hits needed to confirm a track ... |
 | `confirmWindowS` | 0.5 | ... within this many seconds. |
 | `dropAfterS` | 1.0 | A track is dropped after this long without a hit. |
+| `rangeGateM` | 2.0 | A detection with a range only joins a track within this many metres of it. Thermal detections have no range, so it does nothing for them. `null` turns it off. |
 
 `mobius.config.loadConfig()` returns the merged result. The survey scripts do not read this file. They take `--ip` on the command line.
 
@@ -235,12 +324,14 @@ mobius/              shared code (headless, no ROS or GUI imports)
   geometry.py        pixel and lidar point to bearing
   specs.py           measured sensor constants (resolution, field of view, ...)
   config.py          loads config/default.json, overridden by config/local.json
-  recorder.py        writes a recording folder
+  recorder.py        writes a recording folder, thermal or lidar
   tracker.py         turns detections into tracks with ids
   detectors/
     thermal.py       OAK-T thermal person detector
-  sources/           frame sources, all yield the same ThermalFrame
+    lidar.py         Mid-40 detector for small things sticking out of the water
+  sources/           frame sources: ThermalFrame for the camera, LidarFrame for the lidar
     oakt.py          live camera
+    mid40.py         live lidar
     replay.py        a recording folder
     samples.py       the old survey samples
 config/
@@ -253,6 +344,7 @@ app/                 desktop app for development (PySide6), started with python 
   window.py          the window, one tab per sensor
 tools/
   run_oakt.py        run the thermal detector live, on a recording, or on samples
+  run_mid40.py       the same for the lidar detector
   surveys/           sensor survey scripts and the two thermal viewers
 data/
   surveys/           survey results (reports, csv, json); samples/ folders stay local
