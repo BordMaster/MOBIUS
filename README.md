@@ -27,16 +27,18 @@ Roadmap:
 
 What has and has not been run:
 
-- **On real hardware, only the three survey scripts have run**: `tools/surveys/oakt_survey.py`, `oak4_survey.py` and `mid40_survey.py`. Nothing else in this repo has run on a sensor yet.
-- Not yet run on hardware: the three live sources (`mobius/sources/oakt.py`, `mid40.py`, `oak4.py`), the three run tools on a live sensor, their `--show` windows and the `m` marker key, `tools/preflight.py` with a sensor attached, and the desktop app with a camera or used by hand on a real display.
+- **Run on real hardware**: the three survey scripts, and since the first hardware test on 2026-11-17 also the three live sources (`mobius/sources/oakt.py`, `oak4.py`, `mid40.py`), the three run tools on a live sensor with `--record`, `--seconds` and `--note`, the recorder for all three sensors, and `tools/preflight.py` with one sensor attached. That test was indoors, on one scene 2 m away. Its output is in [docs/test_reports/2026-11-17.md](docs/test_reports/2026-11-17.md).
+- What that test showed: all three run tools connected, ran and recorded on the first try with no code changes. A replay of each recording gives exactly the detections the live run gave. The thermal detector tracked a heat pack on a rescue dummy's head (19 C above its surroundings). The OAK 4's network reported the dummy as a person (confidence 0.80) and its stereo range was 1.97 m against 1.98 m by tape. The lidar detector found nothing, as expected indoors.
+- **Not yet run on hardware**: the desktop app with a camera or used by hand on a real display; the `m` marker key; Mid-40 discovery (`--discover`); the OAK 4 fallbacks (`--noNn`, `--noDepth`, the retry with fewer streams) and the model from the Luxonis zoo; `tools/preflight.py` with all three sensors at once. The `--show` windows opened and closed without an error on all three sensors, but what they displayed has not been checked.
+- **No data yet** beyond 2 m, with a real person in front of the lidar or the OAK 4, or over water. The capture list in [docs/TEST_DAY.md](docs/TEST_DAY.md) (empty scene, 5 to 50 m) is still to do.
 - The thermal detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
 - The desktop app has been run on the survey samples from test scripts only.
 - The Mid-40 source, detector, recorder and replay are covered by tests, including a fake sensor on localhost that speaks the Livox protocol. The protocol code is copied from the survey script.
 - The lidar detector has been run on the indoor survey samples. With the default settings it finds nothing there, see [Running the lidar detector](#running-the-lidar-detector).
-- The OAK 4 source, recorder, replay and detector are covered by tests with a fake camera that hands out real depthai messages. The person-detector network has never run on the camera from this code, and the survey did not run one either.
+- The OAK 4 source, recorder, replay and detector are covered by tests with a fake camera that hands out real depthai messages.
 - The detector thresholds come from indoor frames or are first guesses. There is no over-water data yet, so expect them to change.
 
-The first hardware test of all of this follows [docs/TEST_DAY.md](docs/TEST_DAY.md).
+Hardware tests follow [docs/TEST_DAY.md](docs/TEST_DAY.md). Each one gets a report in `docs/test_reports/`.
 
 Development is on Windows in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble. Everything under `mobius/` runs headless with no ROS or GUI imports, so it can be wrapped for either. The desktop app in `app/` is for development only and stays off the boat.
 
@@ -98,7 +100,7 @@ Recordings are large (see below). If your copy of the repo is in a synced folder
 
 Press `m` in the window to add a marker, then type a note in the terminal, for example `person at 10 m`. The marker gets the time of the key press. The window stops updating while you type; the camera is read on its own thread, so frames keep being captured and are written once you press Enter.
 
-A recording is about 1.6 MB per second (roughly 95 MB per minute). Its files:
+A recording is about 2.3 MB per second (roughly 140 MB per minute): the camera sends about 23 frames per second when only the thermal stream is on. Its files:
 
 | File | Content |
 | --- | --- |
@@ -143,7 +145,7 @@ python tools/run_mid40.py --samples data/surveys/mid40_survey_20261110_152650 --
 - Give the PC's Ethernet port a static address on the sensor's subnet. The config expects the sensor at 192.168.1.67 and the PC at 192.168.1.230 (mask 255.255.255.0). If yours differ, set `mid40.sensorIp` and `mid40.hostIp` in `config/local.json`, or pass `--ip` and `--hostIp`.
 - Close Livox Viewer. The sensor talks to one program at a time, and the viewer also holds UDP 55000, the port the sensor announces itself on.
 - Let Python through the firewall for UDP. On the dev laptop Norton blocks the sensor until it is allowed.
-- `--discover` ignores the configured sensor address and uses the first sensor heard on UDP 55000.
+- `--discover` ignores the configured sensor address and uses the first sensor heard on UDP 55000. On the dev laptop that broadcast did not reach Python on 2026-11-17 (a firewall is the likely cause, not confirmed), while the configured address worked. There, `--discover` and the Mid-40 line of `tools/preflight.py` fail even though the sensor is fine.
 
 A connection problem ends the run with one line saying which step failed (ports, handshake, sensor state, or no point packets).
 
@@ -172,7 +174,7 @@ The one-second window assumes the sensor is not turning. That holds on a bench o
 
 ### Lidar recordings
 
-`--record` writes the same kind of folder as the thermal tool, in `recordingsDir`. Over water a recording is small, because only returns are stored. Indoors it is about 1.3 MB per second.
+`--record` writes the same kind of folder as the thermal tool, in `recordingsDir`. Over water a recording is small, because only returns are stored. Indoors it is about 1.1 MB per second (measured with 85 percent of the shots returning).
 
 | File | Content |
 | --- | --- |
@@ -217,11 +219,11 @@ python tools/run_oak4.py --samples data/surveys/oak4_survey_20261105_152258 --no
 
 The source passes on every second depth frame (`depthEvery`), live and in a recording alike. In between, the detector uses the last depth image for up to `maxDepthAgeS`.
 
-Two things in this are assumed and not yet checked on the camera: how the network's input image sits in the color image, and how exactly the depth image lines up with the color image at range. A recording keeps the raw boxes and depth, so both can be corrected afterwards by replaying.
+Two things in this rest on assumptions: how the network's input image sits in the color image, and how exactly the depth image lines up with the color image. Both were checked once on the camera, on a target 2 m away with last year's model: the box sat on the target and the range was within 1 cm of a tape measure. Neither is checked at longer range or with the model from the zoo. A recording keeps the raw boxes and depth, so both can be corrected afterwards by replaying.
 
 ### OAK 4 recordings
 
-About 3.3 MB per second on the indoor survey images. The limit aimed for is 6 MB per second; the run tool prints the actual rate at the end.
+5.7 MB per second in the first recording from the camera (indoors, 62 percent of the depth pixels valid). The limit aimed for is 6 MB per second; the run tool prints the actual rate at the end.
 
 | File | Content |
 | --- | --- |
@@ -441,6 +443,7 @@ tools/
   surveys/           sensor survey scripts and the two thermal viewers
 docs/
   TEST_DAY.md        runbook for a hardware test day
+  test_reports/      what each hardware test ran and found
 data/
   surveys/           survey results (reports, csv, json); samples/ folders stay local
   recordings/        sensor recordings, local only (default recordingsDir)
