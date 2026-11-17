@@ -276,7 +276,7 @@ def testSaveLocalKeepsOnlyWhatDiffers(tmp_path):
 def testSessionAndMobiusNeedNoQt():
     code = ("import sys, pkgutil, importlib, mobius, app.session, app.settings\n"
             "for m in pkgutil.walk_packages(mobius.__path__, 'mobius.'):\n"
-            "    if m.name != 'mobius.sources.oakt':\n"
+            "    if m.name not in ('mobius.sources.oakt', 'mobius.sources.oak4'):\n"
             "        importlib.import_module(m.name)\n"
             "bad = [n for n in sys.modules if n.split('.')[0] in ('PySide6', 'shiboken6', 'depthai')]\n"
             "assert not bad, bad\n"

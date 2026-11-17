@@ -14,26 +14,29 @@ Three sensors each run their own person detector. Every detector reports where t
 
 ## Status
 
-Stage 4 of the roadmap: the OAK-T thermal detector and the Mid-40 lidar detector, each with recording and replay, and a desktop app for the thermal camera. There is no ROS, OAK 4, or fusion code yet.
+Stage 5 of the roadmap is half done: the OAK-T thermal detector and the Mid-40 lidar detector, each with recording and replay, a desktop app for the thermal camera, and the minimum for the OAK 4 (live source, recording, replay, a basic detector). There is no ROS or fusion code yet.
 
 Roadmap:
 
 1. Foundation (done)
 2. OAK-T detector + recorder/replay (done)
 3. Desktop app, Thermal tab (done)
-4. Mid-40 detector + recorder/replay (this stage; its app tab comes next)
-5. OAK 4 detector
+4. Mid-40 detector + recorder/replay (done; its app tab is not built)
+5. OAK 4 detector (recording, replay and a basic detector are done; no app tab)
 6. Fusion
 
 What has and has not been run:
 
 - **On real hardware, only the three survey scripts have run**: `tools/surveys/oakt_survey.py`, `oak4_survey.py` and `mid40_survey.py`. Nothing else in this repo has run on a sensor yet.
-- Not yet run on hardware: the live OAK-T source (`mobius/sources/oakt.py`), the live Mid-40 source (`mobius/sources/mid40.py`), `tools/run_oakt.py` and `tools/run_mid40.py` on a live sensor, their `--show` windows and the `m` marker key, and the desktop app with a camera or used by hand on a real display.
+- Not yet run on hardware: the three live sources (`mobius/sources/oakt.py`, `mid40.py`, `oak4.py`), the three run tools on a live sensor, their `--show` windows and the `m` marker key, `tools/preflight.py` with a sensor attached, and the desktop app with a camera or used by hand on a real display.
 - The thermal detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
 - The desktop app has been run on the survey samples from test scripts only.
 - The Mid-40 source, detector, recorder and replay are covered by tests, including a fake sensor on localhost that speaks the Livox protocol. The protocol code is copied from the survey script.
 - The lidar detector has been run on the indoor survey samples. With the default settings it finds nothing there, see [Running the lidar detector](#running-the-lidar-detector).
+- The OAK 4 source, recorder, replay and detector are covered by tests with a fake camera that hands out real depthai messages. The person-detector network has never run on the camera from this code, and the survey did not run one either.
 - The detector thresholds come from indoor frames or are first guesses. There is no over-water data yet, so expect them to change.
+
+The first hardware test of all of this follows [docs/TEST_DAY.md](docs/TEST_DAY.md).
 
 Development is on Windows in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble. Everything under `mobius/` runs headless with no ROS or GUI imports, so it can be wrapped for either. The desktop app in `app/` is for development only and stays off the boat.
 
@@ -70,6 +73,14 @@ python tools/run_oakt.py --samples data/surveys/oakt_survey_20261105_152715 --no
 - `--noShow` (the default) opens no window and prints one summary line per second.
 - `--paced` plays a recording or the samples at their recorded speed. Without it they run as fast as possible.
 - `--ip <address>` overrides the camera address from the config.
+- `--seconds 30` stops the run by itself 30 s after the first frame.
+- `--note "person at 10 m"` writes that text as a marker at the start of the recording (needs `--record`).
+
+`--seconds` and `--note` work the same in all three run tools, so a 30 s capture is one command with no typing during the run:
+
+```powershell
+python tools/run_oakt.py --record pool_10m --seconds 30 --note "person at 10 m"
+```
 
 Every run writes `detections.jsonl`, one line per frame, next to the data it ran on: in the recording folder for `--record` and `--replay`, in the `samples/` folder for `--samples`. Use `--out <file>` to put it somewhere else. A live run without `--record` or `--out` writes no file.
 
@@ -178,7 +189,62 @@ import numpy as np
 points = np.memmap("points.bin", dtype=[("x", "<i4"), ("y", "<i4"), ("z", "<i4"), ("refl", "u1")], mode="r")
 ```
 
-`--replay` works on a lidar recording the same way as on a thermal one. Each tool refuses the other sensor's recordings.
+`--replay` works on a lidar recording the same way as on a thermal one. Each tool refuses the other sensors' recordings.
+
+## Running the OAK 4 detector
+
+`tools/run_oak4.py` reads the OAK 4 D Pro: color at 1920x1080 and 10 frames per second, stereo depth at 1280x800 in mm, and person boxes from a YOLOv6 Nano network that runs on the camera. It has the same options as the other two run tools, plus `--noNn` and `--noDepth`.
+
+```powershell
+python tools/run_oak4.py --fetchModel                                                  # once, needs the internet
+python tools/run_oak4.py --show                                                        # live camera
+python tools/run_oak4.py --record dock_10m --seconds 30 --note "person at 10 m"        # live, and save a recording
+python tools/run_oak4.py --replay dock_10m_<timestamp> --show --paced                  # a recording
+python tools/run_oak4.py --samples data/surveys/oak4_survey_20261105_152258 --noShow   # old survey samples
+```
+
+- The camera is found by itself. Its address changes, so leave `oak4.ip` at `null`. The PC's Ethernet port needs a 169.254.x.x address and OAK Viewer has to be closed.
+- The model is looked for in last year's code (`Year_1_Code`), then in `.depthai_cached_models/` in the repo, and only then downloaded. `--fetchModel` downloads it ahead of time and shows what will be used.
+- Color is required, depth and the network are not. If one of them fails to start, the tool says so in one line and carries on with the rest: `nn off: ...`, `depth off: ...`, or `the camera did not start with ..., trying again with ...`. `--noNn` and `--noDepth` switch them off on purpose.
+- `--show` draws the color image. A person the detector kept has a white box with the confidence and the range, green with the track id once tracked. Everything else the network found is grey.
+- The survey samples have color and depth but no network results, so that run shows no detections.
+
+### How the detector works
+
+1. Keep the network's `person` boxes with a confidence of at least `minConfidence`.
+2. The bearing is the box centre, from the color camera's field of view.
+3. The range is the median of the valid depth (0.2 to 20 m) in the middle 30 percent of the box. Without valid depth there the detection has no range.
+
+The source passes on every second depth frame (`depthEvery`), live and in a recording alike. In between, the detector uses the last depth image for up to `maxDepthAgeS`.
+
+Two things in this are assumed and not yet checked on the camera: how the network's input image sits in the color image, and how exactly the depth image lines up with the color image at range. A recording keeps the raw boxes and depth, so both can be corrected afterwards by replaying.
+
+### OAK 4 recordings
+
+About 3.3 MB per second on the indoor survey images. The limit aimed for is 6 MB per second; the run tool prints the actual rate at the end.
+
+| File | Content |
+| --- | --- |
+| `color.mjpeg` | every color frame as a JPEG, back to back |
+| `depth.pngs` | the depth frames as 16-bit PNGs (lossless, mm), back to back |
+| `frames.csv` | one row per color frame: `seq`, `tHost`, `tDevice`, where its JPEG and PNG start and how long they are, the device times of the matched depth frame and network result, and the network's boxes as JSON |
+| `markers.csv` | `tHost` and the note for each marker |
+| `meta.json` | sensor, image sizes, counts, what the camera reported about itself, and the config used |
+| `detections.jsonl` | what the detector found, rewritten on every replay |
+
+The images are written by a thread of their own, so a slow disk can't hold up the camera. If the disk falls behind, frames are left out of the recording and counted (`left out by the recorder` in the last line).
+
+## Preflight
+
+One command before touching a sensor:
+
+```powershell
+python tools/preflight.py              # everything
+python tools/preflight.py --oak4       # the PC checks and one sensor (--oakt, --oak4, --mid40)
+python tools/preflight.py --noSensors  # the PC checks only
+```
+
+It prints one `PASS`, `WARN` or `FAIL` line per check and never stops on an error: Python and package versions, the venv, the config, whether the recordings folder is writable, has space and is outside OneDrive, the PC's addresses, and whether each sensor can be seen. It looks for the sensors without connecting to them. A missing sensor is a `FAIL` line with the likely cause.
 
 ## Desktop app
 
@@ -229,6 +295,8 @@ Defaults are in `config/default.json`. To change one for your machine, create `c
 }
 ```
 
+A mistake in this file (a missing comma) stops every tool. `python tools/preflight.py --noSensors` says so.
+
 `recordingsDir` is where `--record` saves and where `--replay` looks up a folder name. The default is `data/recordings` inside the repo. A relative path is taken from the repo root; to keep recordings out of the repo, give an absolute path. Use forward slashes on Windows (a backslash has to be doubled in JSON).
 
 Sensor addresses:
@@ -276,7 +344,27 @@ Lidar detector (`lidar`):
 | `scorePoints` | 20 | Score reaches 1.0 at this many returns. |
 | `retroReflectivity` | 150 | Returns brighter than this count as retroreflective (`nRetro`). |
 
-Tracker (`tracker`), shared by both detectors:
+OAK 4 source (`oak4`):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ip` | `null` | `null` finds the camera by discovery. An address that does not answer also falls back to discovery. |
+| `depthEvery` | 2 | The source passes on every this-many-th depth frame. 1 keeps them all and roughly doubles the depth part of a recording. |
+| `nnConfidence` | 0.2 | The network on the camera reports boxes above this confidence. Kept low so a recording holds weak detections too. |
+| `modelPath` | `null` | A model archive (`.rvc4.tar.xz`) to use instead of the ones found automatically. |
+| `jpegQuality` | 85 | JPEG quality of the recorded color frames. |
+
+OAK 4 detector (`stereo`):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `labels` | `["person"]` | Which of the network's classes become detections. |
+| `minConfidence` | 0.35 | Lowest confidence that is kept. Last year's value. |
+| `centerFraction` | 0.3 | The middle part of the box, in each direction, that the range is taken from. |
+| `minDepthM`, `maxDepthM` | 0.2, 20.0 | Depth values outside this band are ignored. |
+| `maxDepthAgeS` | 0.25 | How long the last depth image may be used for frames that came without one. |
+
+Tracker (`tracker`), shared by all three detectors:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -325,14 +413,16 @@ mobius/              shared code (headless, no ROS or GUI imports)
   geometry.py        pixel and lidar point to bearing
   specs.py           measured sensor constants (resolution, field of view, ...)
   config.py          loads config/default.json, overridden by config/local.json
-  recorder.py        writes a recording folder, thermal or lidar
+  recorder.py        writes a recording folder for any of the three sensors
   tracker.py         turns detections into tracks with ids
   detectors/
     thermal.py       OAK-T thermal person detector
     lidar.py         Mid-40 detector for small things sticking out of the water
-  sources/           frame sources: ThermalFrame for the camera, LidarFrame for the lidar
-    oakt.py          live camera
+    stereo.py        OAK 4 detector: person boxes from the camera, range from stereo depth
+  sources/           frame sources: ThermalFrame, LidarFrame and Oak4Frame
+    oakt.py          live thermal camera
     mid40.py         live lidar
+    oak4.py          live OAK 4: color, depth, and the person network on the camera
     replay.py        a recording folder
     samples.py       the old survey samples
 config/
@@ -346,7 +436,11 @@ app/                 desktop app for development (PySide6), started with python 
 tools/
   run_oakt.py        run the thermal detector live, on a recording, or on samples
   run_mid40.py       the same for the lidar detector
+  run_oak4.py        the same for the OAK 4 detector
+  preflight.py       checks to run before touching a sensor
   surveys/           sensor survey scripts and the two thermal viewers
+docs/
+  TEST_DAY.md        runbook for a hardware test day
 data/
   surveys/           survey results (reports, csv, json); samples/ folders stay local
   recordings/        sensor recordings, local only (default recordingsDir)

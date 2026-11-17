@@ -22,6 +22,7 @@ SUMMARY_EVERY = 1.0
 FPS_WINDOW_S = 1.0
 WINDOW = "oakt"
 DETECTIONS_FILE = "detections.jsonl"
+TOOLS = {"mid40": "tools/run_mid40.py", "oak4": "tools/run_oak4.py"}
 TRACK_COLOR = (0, 255, 0)
 LOOSE_COLOR = (255, 255, 255)
 FONT = cv2.FONT_HERSHEY_SIMPLEX
@@ -32,8 +33,9 @@ def openSource(args, config):
         outDir = findRecording(args.replay, recordingsDir(config))
         if outDir is None:
             sys.exit(f"{args.replay} is not a recording folder (no meta.json there or in {recordingsDir(config)})")
-        if recordingSensor(outDir) != THERMAL:
-            sys.exit(f"{outDir} is a {recordingSensor(outDir)} recording, use tools/run_mid40.py for it")
+        sensor = recordingSensor(outDir)
+        if sensor != THERMAL:
+            sys.exit(f"{outDir} is a {sensor} recording, use {TOOLS.get(sensor, 'its own run tool')} for it")
         frames, version = replayFrames(outDir), None
     elif args.samples:
         outDir = Path(args.samples)
@@ -46,7 +48,7 @@ def openSource(args, config):
         from mobius.sources import oakt
         ip = args.ip or config["oakt"]["ip"]
         print(f"connecting to {ip} ...")
-        frames, outDir, version = oakt.oaktFrames(ip), None, oakt.depthaiVersion()
+        frames, outDir, version = oakt.oaktFrames(ip, yieldIdle=True), None, oakt.depthaiVersion()
     if args.paced and (args.replay or args.samples):
         frames = paceFrames(frames)
     return frames, outDir, version
@@ -147,11 +149,15 @@ def main():
     ap.add_argument("--out", help=f"where to write {DETECTIONS_FILE}, default next to the recording")
     ap.add_argument("--show", action="store_true", help="open the thermal window (q quits, m adds a marker)")
     ap.add_argument("--noShow", action="store_true", help="no window, print a summary every second (the default)")
+    ap.add_argument("--seconds", type=float, help="stop by itself this many seconds after the first frame")
+    ap.add_argument("--note", help="marker text written at the start of the recording, needs --record")
     args = ap.parse_args()
     if args.replay and args.samples:
         ap.error("use --replay or --samples, not both")
     if args.show and args.noShow:
         ap.error("use --show or --noShow, not both")
+    if args.note and not args.record:
+        ap.error("--note needs --record")
 
     config = loadConfig()
     detector = ThermalDetector(config["thermal"])
@@ -171,8 +177,21 @@ def main():
     summary = Summary()
     recent = deque()
     failed = False
+    tEnd = None
     try:
         for frame in frames:
+            if frame is None:
+                if tEnd is not None and time.monotonic() >= tEnd:
+                    break
+                continue
+            if summary.tFirst is None:
+                if args.seconds is not None:
+                    tEnd = frame.tHost + args.seconds
+                if args.note:
+                    recorder.addMarker(frame.tHost, args.note)
+                    print(f"marker saved: {args.note}")
+            elif tEnd is not None and frame.tHost >= tEnd:
+                break
             if recorder:
                 recorder.add(frame)
             detections = tracker.update(detector.detect(frame), frame.tHost)

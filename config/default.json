@@ -4,7 +4,11 @@
     "ip": "169.254.1.222"
   },
   "oak4": {
-    "ip": null
+    "ip": null,
+    "depthEvery": 2,
+    "nnConfidence": 0.2,
+    "modelPath": null,
+    "jpegQuality": 85
   },
   "mid40": {
     "sensorIp": "192.168.1.67",
@@ -36,6 +40,14 @@
     "maxSizeM": 1.5,
     "scorePoints": 20,
     "retroReflectivity": 150
+  },
+  "stereo": {
+    "labels": ["person"],
+    "minConfidence": 0.35,
+    "centerFraction": 0.3,
+    "minDepthM": 0.2,
+    "maxDepthM": 20.0,
+    "maxDepthAgeS": 0.25
   },
   "tracker": {
     "gateDeg": 3.0,

@@ -147,7 +147,7 @@ def testEachReaderRefusesTheOtherSensor(tmp_path):
     with pytest.raises(ValueError, match="oakt recording"):
         LidarRecording(thermal.folder)
     with pytest.raises(ValueError):
-        Recorder("x", CONFIG, sensor="oak4", root=tmp_path)
+        Recorder("x", CONFIG, sensor="gps", root=tmp_path)
 
 
 def testThermalRecordingFromBeforeTheLidarStillReplays(tmp_path):
