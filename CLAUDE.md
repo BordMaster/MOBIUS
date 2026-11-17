@@ -8,7 +8,7 @@ Three sensors each get their own person detector, and the detections are then fu
 - Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range.
 - Luxonis OAK 4 D Pro: color + stereo depth, runs a neural net on the camera. Confirms the target and ranges it up close.
 
-Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app with the Thermal tab (done, not yet run on the camera), Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
+Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app with the Thermal tab (done), Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
 
 ## Rules
 
@@ -96,7 +96,7 @@ Match the survey scripts in `tools/surveys/`.
 - The app passes `yieldIdle=True` to `oaktFrames`, which then yields None every 0.2 s while no frame arrives. That keeps the worker free during the connection. Stopping or closing during a connection attempt waits for the reader thread (up to `JOIN_TIMEOUT`, 5 s).
 - App recordings have no `detections.jsonl`. Only `tools/run_oakt.py` writes that file.
 - `tests/test_app_window.py` runs the real window with `QT_QPA_PLATFORM=offscreen` and skips without PySide6. On Windows the offscreen platform has no fonts (text is drawn as boxes), so it tests wiring, not looks. To look at the window from a script, use the normal platform with `window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)`, then `window.grab().save(path)`.
-- Not yet run on the camera: the app's live source (`startLive`, `yieldIdle`), Record and Marker on real frames. They were run on fake streams. The app has not been used on a real display by a person.
+- The app was checked by hand on a real display with the OAK-T (live view, Record, Marker, replay, settings) in November 2026, reported as working with no changes needed. Nothing has been run over water.
 
 ## Sensor gotchas
 
