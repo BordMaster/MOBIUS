@@ -19,7 +19,7 @@ def mergeConfig(base, override):
 
 def loadConfig(defaultPath=DEFAULT_PATH, localPath=LOCAL_PATH):
     config = json.loads(Path(defaultPath).read_text())
-    if Path(localPath).exists():
+    if localPath is not None and Path(localPath).exists():
         config = mergeConfig(config, json.loads(Path(localPath).read_text()))
     return config
 

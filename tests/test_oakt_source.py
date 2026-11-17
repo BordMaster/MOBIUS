@@ -1,3 +1,4 @@
+import time
 from datetime import timedelta
 
 import numpy as np
@@ -42,3 +43,35 @@ def testToTempsRejectsWrongSize():
 def testSecs():
     assert oakt.secs(timedelta(seconds=12, microseconds=345678)) == 12.345678
     assert oakt.secs(None) is None
+
+
+def fakeReadLoop(frames, delayS):
+    def readLoop(ip, out, stop):
+        time.sleep(delayS)
+        for frame in frames:
+            out.put(frame)
+        out.put(None)
+    return readLoop
+
+
+def testFramesWithoutYieldIdleOnlyGivesFrames(monkeypatch):
+    monkeypatch.setattr(oakt, "WAIT_STEP", 0.02)
+    monkeypatch.setattr(oakt, "readLoop", fakeReadLoop(["a", "b"], 0.1))
+    assert list(oakt.oaktFrames("x")) == ["a", "b"]
+
+
+def testYieldIdleGivesNoneWhileWaiting(monkeypatch):
+    monkeypatch.setattr(oakt, "WAIT_STEP", 0.02)
+    monkeypatch.setattr(oakt, "readLoop", fakeReadLoop(["a", "b"], 0.1))
+    got = list(oakt.oaktFrames("x", yieldIdle=True))
+    assert got[0] is None
+    assert [g for g in got if g is not None] == ["a", "b"]
+
+
+def testReaderErrorIsRaisedToTheCaller(monkeypatch):
+    def readLoop(ip, out, stop):
+        out.put(RuntimeError("no device"))
+        out.put(None)
+    monkeypatch.setattr(oakt, "readLoop", readLoop)
+    with pytest.raises(RuntimeError, match="no device"):
+        list(oakt.oaktFrames("x", yieldIdle=True))

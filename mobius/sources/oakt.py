@@ -59,7 +59,9 @@ def readLoop(ip, out, stop):
         out.put(None)
 
 
-def oaktFrames(ip):
+# With yieldIdle the generator yields None whenever WAIT_STEP passes without a frame, so a
+# caller that has other work (the desktop app) is never stuck waiting on the camera.
+def oaktFrames(ip, yieldIdle=False):
     out = queue.Queue()
     stop = threading.Event()
     thread = threading.Thread(target=readLoop, args=(ip, out, stop), daemon=True)
@@ -69,6 +71,8 @@ def oaktFrames(ip):
             try:
                 item = out.get(timeout=WAIT_STEP)
             except queue.Empty:
+                if yieldIdle:
+                    yield None
                 continue
             if item is None:
                 return

@@ -29,26 +29,44 @@ def readMarkers(folder):
         return [(float(row["tHost"]), row["note"]) for row in csv.DictReader(f)]
 
 
+# Random access to a recording: len(recording) frames, recording[i] is a ThermalFrame.
+class Recording:
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        shape = readMeta(self.folder)["frameShape"]
+        with open(self.folder / FRAMES_FILE, newline="") as f:
+            self.rows = list(csv.DictReader(f))
+        self.count = 0
+        self.data = None
+        if shape and self.rows:
+            h, w = shape
+            frameBytes = h * w * np.dtype(FRAME_DTYPE).itemsize
+            self.count = min(len(self.rows), (self.folder / THERMAL_FILE).stat().st_size // frameBytes)
+        if self.count:
+            self.data = np.memmap(self.folder / THERMAL_FILE, dtype=FRAME_DTYPE, mode="r", shape=(self.count, h, w))
+
+    def __len__(self):
+        return self.count
+
+    def __getitem__(self, i):
+        if not 0 <= i < self.count:
+            raise IndexError(i)
+        row = self.rows[i]
+        tDevice = float(row["tDevice"]) if row["tDevice"] else None
+        return ThermalFrame(int(row["seq"]), float(row["tHost"]), tDevice, self.data[i].astype(np.float32))
+
+    def close(self):
+        self.count = 0
+        self.data = None
+
+
 def replayFrames(folder):
-    folder = Path(folder)
-    shape = readMeta(folder)["frameShape"]
-    with open(folder / FRAMES_FILE, newline="") as f:
-        rows = list(csv.DictReader(f))
-    if not shape or not rows:
-        return
-    h, w = shape
-    frameBytes = h * w * np.dtype(FRAME_DTYPE).itemsize
-    count = min(len(rows), (folder / THERMAL_FILE).stat().st_size // frameBytes)
-    if count == 0:
-        return
-    data = np.memmap(folder / THERMAL_FILE, dtype=FRAME_DTYPE, mode="r", shape=(count, h, w))
+    recording = Recording(folder)
     try:
-        for i in range(count):
-            row = rows[i]
-            tDevice = float(row["tDevice"]) if row["tDevice"] else None
-            yield ThermalFrame(int(row["seq"]), float(row["tHost"]), tDevice, data[i].astype(np.float32))
+        for i in range(len(recording)):
+            yield recording[i]
     finally:
-        del data
+        recording.close()
 
 
 def paceFrames(frames):

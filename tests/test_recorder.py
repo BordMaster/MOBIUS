@@ -6,7 +6,7 @@ import pytest
 
 from mobius.recorder import FRAMES_FILE, MARKERS_FILE, META_FILE, THERMAL_FILE, Recorder
 from mobius.sources.frame import ThermalFrame
-from mobius.sources.replay import findRecording, paceFrames, readMarkers, readMeta, replayFrames
+from mobius.sources.replay import Recording, findRecording, paceFrames, readMarkers, readMeta, replayFrames
 from mobius.sources.samples import sampleFrames
 
 SHAPE = (192, 256)
@@ -162,3 +162,18 @@ def testSampleLoader(tmp_path):
         assert frames[2].temps.dtype == np.float32
         assert frames[2].temps.shape == SHAPE
         assert float(frames[2].temps[0, 0]) == 22.0
+
+
+def testRecordingGivesAnyFrameByNumber(tmp_path):
+    frames = makeFrames()
+    recording = Recording(record(tmp_path, frames))
+    assert len(recording) == len(frames)
+    for i in (5, 0, 6, 2):
+        assert recording[i].seq == frames[i].seq
+        assert recording[i].tHost == frames[i].tHost
+        assert recording[i].tDevice == frames[i].tDevice
+        assert np.array_equal(recording[i].temps, frames[i].temps)
+    with pytest.raises(IndexError):
+        recording[len(frames)]
+    recording.close()
+    assert len(recording) == 0

@@ -8,12 +8,12 @@ Three sensors each get their own person detector, and the detections are then fu
 - Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range.
 - Luxonis OAK 4 D Pro: color + stereo depth, runs a neural net on the camera. Confirms the target and ranges it up close.
 
-Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app, Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
+Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app with the Thermal tab (done, not yet run on the camera), Mid-40 detector, OAK 4 detector, fusion. Build only the stage that was asked for.
 
 ## Rules
 
-- Development is on a Windows 11 laptop in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble (Python 3.10). A desktop app UI will be added for development and removed for the final system.
-- Everything under `mobius/` must run headless: no ROS, GUI, or `cv2.imshow` imports. cv2 image processing (resize, medianBlur, connectedComponents) is fine. Keep it Python 3.10 compatible. ROS and UI wrappers come later and live outside `mobius/`.
+- Development is on a Windows 11 laptop in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble (Python 3.10). The desktop app in `app/` is for development and is left off the final system.
+- Everything under `mobius/` must run headless: no ROS, GUI, or `cv2.imshow` imports. cv2 image processing (resize, medianBlur, connectedComponents) is fine. Keep it Python 3.10 compatible. ROS wrappers come later and live outside `mobius/`, like the desktop app in `app/`.
 - There is no sensor hardware in a Claude session. Anything that touches a sensor can't be run, so never claim it was tested. Say what was checked instead (compiles, imports, `--help`, ran on samples).
 - The repo is public and shared with teammates. Never commit anything under a `samples/` folder (the photos show people's faces) or `data/recordings/`. Recordings are about 1.6 MB per second and the dev laptop's repo is in a synced folder, so `recordingsDir` in `config/local.json` can point outside the repo. Keep personal paths out of tracked files.
 - `Year_1_Code/` is last year's ROS workspace by another student (github.com/Taba6704). It is gitignored reference material. Read it if useful, never modify or commit it.
@@ -31,6 +31,7 @@ Match the survey scripts in `tools/surveys/`.
 ## Environment
 
 - `.venv` is Python 3.13 (`py -3.13 -m venv .venv`). Run everything with `.venv\Scripts\python.exe`.
+- `requirements-app.txt` adds PySide6-Essentials 6.12.0 (Qt widgets without the add-on modules) for the desktop app. `requirements.txt` stays the headless install.
 - depthai 3.12.0 installs on every Python on the dev laptop. 3.13 was chosen because fresh venvs from the laptop's 3.10.0 and 3.11.0 installs can't reach PyPI (their bundled pip fails certificate checks), and pytest 9.2 crashes on 3.10.0.
 - requirements.txt currently resolves to OpenCV 5.0. Ubuntu 22.04 has OpenCV 4.x. The detector gave identical output on the survey samples under OpenCV 5.0 and 4.14. In OpenCV 5, `cv2.putText` thickness changes glyph width, so don't draw outlined text by overlaying two thicknesses.
 
@@ -38,7 +39,8 @@ Match the survey scripts in `tools/surveys/`.
 
 ```
 .venv\Scripts\python.exe -m pytest
-.venv\Scripts\python.exe -m compileall -q tools mobius
+.venv\Scripts\python.exe -m compileall -q tools mobius app
+.venv\Scripts\python.exe -m app --samples data/surveys/oakt_survey_20261105_152715
 .venv\Scripts\python.exe tools/run_oakt.py --samples data/surveys/oakt_survey_20261105_152715 --noShow
 .venv\Scripts\python.exe tools/run_oakt.py --replay <folder path, or folder name in recordingsDir> --noShow
 ```
@@ -50,13 +52,14 @@ Match the survey scripts in `tools/surveys/`.
 - `mobius/specs.py`: measured sensor constants from the surveys.
 - `mobius/config.py`: `loadConfig()` reads `config/default.json`, overridden by the gitignored `config/local.json`. OAK 4 address `null` means auto-discover. `recordingsDir(config)` returns the recordings folder: the `recordingsDir` setting, default `data/recordings`, relative paths taken from the repo root.
 - `mobius/sources/`: frame sources. Each is a generator of `ThermalFrame` (`seq`, `tHost`, `tDevice`, `temps` as float32 deg C, 192 rows x 256 columns).
-  - `oakt.py`: `oaktFrames(ip)`, live. The only module that imports depthai, so import it lazily.
-  - `replay.py`: `replayFrames(folder)`, `paceFrames(frames)`, `readMarkers(folder)`, `findRecording(name, root)` (a path, or a folder name inside the recordings folder).
+  - `oakt.py`: `oaktFrames(ip, yieldIdle=False)`, live. The only module that imports depthai, so import it lazily.
+  - `replay.py`: `replayFrames(folder)`, `Recording(folder)` (random access: `len()`, `[i]`, `close()`), `paceFrames(frames)`, `readMarkers(folder)`, `findRecording(name, root)` (a path, or a folder name inside the recordings folder).
   - `samples.py`: `sampleFrames(folder)` for `data/surveys/oakt_survey_*/samples/*_thermal.npy`.
 - `mobius/recorder.py`: `Recorder` writes `<recordingsDir>/<name>_<timestamp>/`. The folder is created on the first frame, never before, so a failed connection leaves no empty folder.
 - `mobius/detectors/thermal.py`: `ThermalDetector(settings).detect(frame)` returns a list of `Detection`. `detector.info` holds `valid`, `medianC`, `noiseC`, `thresholdC` for the last frame.
 - `mobius/tracker.py`: `Tracker(settings).update(detections, tHost)` sets `trackId` on confirmed detections. Works for any sensor.
 - `tools/run_oakt.py`: runs detector + tracker on live, replay, or samples. The only place `cv2.imshow` is used.
+- `app/`: the desktop app, see Desktop app below.
 - `tools/surveys/`: survey scripts and thermal viewers. They write to `data/surveys/<name>_<timestamp>/`.
 - `data/surveys/`: survey outputs. Reports, csv, and json are tracked; `samples/` is not.
 - `tests/`: pytest. The survey-samples test skips when the samples are not on the machine.
@@ -81,6 +84,19 @@ Match the survey scripts in `tools/surveys/`.
 - The tracker uses `tHost`, never frame counts. Track ids are handed out when a track is confirmed. The survey samples are 1 frame per second, so nothing gets confirmed on them.
 - The defaults (`kSigma` 4, `minDeltaC` 2.0, `maxAreaPx` 400, `scoreSpanC` 4.0, `gateDeg` 3.0, `dropAfterS` 1.0) come from indoor frames or are first guesses. They will change once there is water data.
 - The live source (`mobius/sources/oakt.py`) was run on the camera in three indoor bench runs in November 2026, reported as working with no changes needed. Nothing has been run over water.
+
+## Desktop app
+
+- `app/` is the development UI (PySide6 widgets, no web views). It is not for the boat. `mobius/` must never import from `app/` or from PySide6; `tests/test_session.py` checks that in a subprocess.
+- `app/session.py`: `ThermalSession(config)`, plain Python, no Qt. It owns the source, detector, tracker and recorder. `step()` handles one frame and returns a `Result` (`frame`, `detections`, `info`, `stats`) or None. A source is a stream (live camera, frames come when they come) or a clip (recording or samples, any frame by number). `startLive`, `startReplay`, `startSamples`; `startStream` and `startClip` take any iterator or sequence of frames, which is what the tests use.
+- `app/worker.py`: `SessionWorker` runs any session with `step()`, `wantsStep()`, `delayS()`, `status()`, `close()` on a QThread. The window reaches the session only through the queued `call(name, args)` signal, so the session is touched by one thread. Never call a session method from the window.
+- `app/thermal_panel.py` (controls and wiring) and `app/thermal_view.py` (QImage + QPainter drawing; cv2 only makes the colormap). `app/window.py` has one tab per sensor: a new sensor is a new panel class with its own session, added with `addPanel`. A panel is a QWidget with `shutdown()`.
+- `app/settings.py`: `saveLocal(config)` writes the thermal and tracker values that differ from `default.json` into `local.json` and keeps its other keys.
+- Replay pacing is done by the worker's timer from `session.delayS()`; the session never sleeps. Seeking and looping reset the tracker. When a clip is paused, `setSettings` re-runs the frame on screen from a copy of the tracker taken before that frame, so repeats don't add hits.
+- The app passes `yieldIdle=True` to `oaktFrames`, which then yields None every 0.2 s while no frame arrives. That keeps the worker free during the connection. Stopping or closing during a connection attempt waits for the reader thread (up to `JOIN_TIMEOUT`, 5 s).
+- App recordings have no `detections.jsonl`. Only `tools/run_oakt.py` writes that file.
+- `tests/test_app_window.py` runs the real window with `QT_QPA_PLATFORM=offscreen` and skips without PySide6. On Windows the offscreen platform has no fonts (text is drawn as boxes), so it tests wiring, not looks. To look at the window from a script, use the normal platform with `window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)`, then `window.grab().save(path)`.
+- Not yet run on the camera: the app's live source (`startLive`, `yieldIdle`), Record and Marker on real frames. They were run on fake streams. The app has not been used on a real display by a person.
 
 ## Sensor gotchas
 

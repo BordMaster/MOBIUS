@@ -14,13 +14,13 @@ Three sensors each run their own person detector. Every detector reports where t
 
 ## Status
 
-Stage 2 of the roadmap: the OAK-T thermal detector, with recording and replay. There is no UI, ROS, lidar, or OAK 4 code yet.
+Stage 3 of the roadmap: the OAK-T thermal detector with recording and replay, and a desktop app to view, tune and record it. There is no ROS, lidar, or OAK 4 code yet.
 
 Roadmap:
 
 1. Foundation (done)
-2. OAK-T detector + recorder/replay (this stage)
-3. Desktop app (development UI)
+2. OAK-T detector + recorder/replay (done)
+3. Desktop app, Thermal tab (this stage)
 4. Mid-40 detector
 5. OAK 4 detector
 6. Fusion
@@ -28,10 +28,11 @@ Roadmap:
 What has and has not been run:
 
 - The detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
-- The live camera source has been run against the camera on the bench, indoors.
+- The live camera source has been run against the camera on the bench, indoors, with `tools/run_oakt.py`.
+- The desktop app has been run on the survey samples and on made-up frames, without a screen. It has **not** been run on the camera yet.
 - The detector thresholds come from indoor frames. There is no over-water data yet, so expect them to change.
 
-Development is on Windows in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble. Everything under `mobius/` runs headless with no ROS or GUI imports, so it can be wrapped for either.
+Development is on Windows in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble. Everything under `mobius/` runs headless with no ROS or GUI imports, so it can be wrapped for either. The desktop app in `app/` is for development only and stays off the boat.
 
 ## Setup (Windows)
 
@@ -45,6 +46,8 @@ py -3.13 -m venv .venv
 python -m pip install -r requirements.txt
 python -m pytest
 ```
+
+The desktop app needs one more install, see [Desktop app](#desktop-app). Without it everything else still works and its window test is skipped.
 
 If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process RemoteSigned` in that window first.
 
@@ -109,6 +112,43 @@ python tools/run_oakt.py --replay data/recordings/pool_10m_<timestamp> --show --
 Replay gives the detector the same arrays and timestamps the camera gave, so results match the live run when the settings are the same. Markers from the recording are printed as the replay passes them.
 
 Replay uses the current config, not the one stored in `meta.json`. To tune, change a value in `config/local.json` and replay again.
+
+## Desktop app
+
+A development tool for looking at a sensor, tuning its detector, and recording data. It is not part of the boat system: it lives in `app/`, and nothing under `mobius/` depends on it. It has one tab so far, Thermal. The Mid-40 and OAK 4 get their own tabs in later stages.
+
+Install and start, from the repo root with the venv active:
+
+```powershell
+python -m pip install -r requirements-app.txt
+python -m app
+```
+
+`requirements-app.txt` adds PySide6 (Qt) on top of `requirements.txt`. To open with a source already running:
+
+```powershell
+python -m app --samples data/surveys/oakt_survey_20261105_152715
+python -m app --replay pool_10m_<timestamp>
+python -m app --live
+```
+
+The left side is the view:
+
+- The thermal image, with a box on every detection. Confirmed tracks are green with their track id, unconfirmed detections are grey.
+- First line under the image: the source, frames per second (from the frame timestamps, so a replay shows the recorded rate), frames processed, invalid (warm-up) frames, detections in this frame, and the last marker passed in a replay.
+- Second line: the temperature and bearing under the mouse, the frame min and max, and the detector's threshold and noise for this frame.
+- Third line: messages and errors. A camera that can't be reached shows its error here and the app stays usable.
+
+The right side is the controls:
+
+- **Source**: Live camera (with its address), Replay a recording, or Survey samples (with a folder). Start and Stop. The image stays on screen after Stop.
+- **Replay** (recordings and samples): Pause, Step (one frame forward), Speed (0.5x, 1x, 2x, max), a slider to jump to any frame, and Loop. A replay pauses on its last frame; releasing Pause there starts it again from the first frame. Jumping or looping restarts the tracks, because the tracker needs consecutive frames.
+- **Recording** (live camera only): type a name and press Record to start, press it again to stop. The recording goes to `recordingsDir`, in the same format as `--record`, except that no `detections.jsonl` is written (a replay with `tools/run_oakt.py` makes one). Type a note and press Marker (or Enter in the note field) to write a line to `markers.csv` with the time of the click.
+- **Thermal detector settings** and **Tracker settings**: the values from the config, named as in `config/default.json`. A change applies from the next frame. When a replay is paused, the frame on screen is detected again straight away, so the effect of a change shows immediately. The `minElDeg` / `maxElDeg` limits are off until their box is ticked.
+- **Save settings to config/local.json**: writes the thermal and tracker values that differ from the defaults, and leaves the rest of `local.json` alone. Without saving, changes last until the app closes.
+- **Reset to defaults**: puts the thermal and tracker settings back to `config/default.json`. It does not change `local.json` until you save.
+
+Closing the window stops the source and finishes the recording.
 
 ## Settings
 
@@ -205,6 +245,12 @@ mobius/              shared code (headless, no ROS or GUI imports)
     samples.py       the old survey samples
 config/
   default.json       sensor addresses and detector/tracker settings
+app/                 desktop app for development (PySide6), started with python -m app
+  session.py         the run loop: source, detector, tracker, recorder (no Qt)
+  worker.py          runs a session on a worker thread
+  thermal_panel.py   the Thermal tab
+  thermal_view.py    the image with boxes
+  window.py          the window, one tab per sensor
 tools/
   run_oakt.py        run the thermal detector live, on a recording, or on samples
   surveys/           sensor survey scripts and the two thermal viewers
