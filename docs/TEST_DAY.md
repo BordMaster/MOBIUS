@@ -57,6 +57,8 @@ To go back to normal after the test (administrator again):
 netsh interface ipv4 set address name="Ethernet" source=dhcp
 ```
 
+The surveys were run with the port on that normal setting for the two OAK cameras (Windows then gives the port a 169.254 address by itself, about a minute after a camera is plugged in), and with 192.168.1.230 set by hand for the Mid-40. If the two-address setup gives trouble on the day, go back to what the surveys used.
+
 ### 1.4 Close the vendor programs
 
 - **OAK Viewer** must be closed. An OAK camera accepts one connection at a time.
@@ -95,9 +97,9 @@ Without a flag it checks all three. Every line starts with `PASS`, `WARN` or `FA
 | --- | --- |
 | `OAK network` | No `169.254.x.x` address: cable not plugged in, sensor not powered, or step 1.3 not done. |
 | `Mid-40 network` | No `192.168.1.x` address: same causes. |
-| `OAK-T` | Camera not powered or still booting (wait 30 s), or OAK Viewer is open. |
+| `OAK-T` | Camera not powered or still booting (wait, then run it again), or OAK Viewer is open. |
 | `OAK 4` | Same. Give it a full minute after power-on before deciding it is missing. |
-| `Mid-40` | `could not listen on UDP 55000`: Livox Viewer is open. `no broadcast heard`: power, cable, address, or the firewall. |
+| `Mid-40` | `could not listen for the sensor on UDP 55000`: Livox Viewer is open. `no broadcast heard`: power, cable, address, or the firewall. |
 
 Do not start a sensor before its preflight line is `PASS`.
 
@@ -194,7 +196,7 @@ Depth on half the frames is intended. Range only shows up to 20 m.
 
 | Line | Meaning | What to do |
 | --- | --- | --- |
-| `the camera did not start with color + depth + nn (...)` then `trying again with ...` | The camera refused that combination. The tool reconnects and tries the next one. Each try takes as long as a normal start. | Wait. Copy the lines for Claude. |
+| `the camera did not start with color + depth + nn (...)` then `trying again with ...` | The camera refused that combination. The tool reconnects and tries the next one. A try can take half a minute. | Wait. Copy the lines for Claude. |
 | `nn off: ...` | No person boxes this run. Color and depth are still recorded. | Carry on recording. |
 | `depth off: ...` or `depth: nothing received ...` | No depth this run, so no range. | Carry on recording. |
 | `color: camera says ... <-- DIFFERENT` at the end | The camera's field of view is not what the bearing maths assumes. Recordings are fine. | Copy the line for Claude. |
