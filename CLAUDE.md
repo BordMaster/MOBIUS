@@ -8,16 +8,23 @@ Three sensors each get their own person detector, and the detections are then fu
 - Livox Mid-40 lidar (a Livox HAP replaces it later). Finds the target at range and gives its range.
 - Luxonis OAK 4 D Pro: color + stereo depth, runs a neural net on the camera. Confirms the target and ranges it up close.
 
-Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app with the Thermal tab (done), Mid-40 detector + recorder/replay (done headless, not yet run on the sensor; its app tab is next), OAK 4 detector, fusion. Build only the stage that was asked for.
+Roadmap: foundation (done), OAK-T detector + recorder/replay (done), desktop app with the Thermal tab (done), Mid-40 detector + recorder/replay (done headless; its app tab is next), OAK 4 detector, fusion. Build only the stage that was asked for.
 
 ## Rules
 
 - Development is on a Windows 11 laptop in plain Python. The final target is a LattePanda running Ubuntu 22.04 with ROS 2 Humble (Python 3.10). The desktop app in `app/` is for development and is left off the final system.
 - Everything under `mobius/` must run headless: no ROS, GUI, or `cv2.imshow` imports. cv2 image processing (resize, medianBlur, connectedComponents) is fine. Keep it Python 3.10 compatible. ROS wrappers come later and live outside `mobius/`, like the desktop app in `app/`.
 - There is no sensor hardware in a Claude session. Anything that touches a sensor can't be run, so never claim it was tested. Say what was checked instead (compiles, imports, `--help`, ran on samples).
+- Something is recorded as hardware-verified in README.md or CLAUDE.md only when Luke pastes the real output of the run into the session. "It worked" without output is not enough. The list is in Hardware status below.
 - The repo is public and shared with teammates. Never commit anything under a `samples/` folder (the photos show people's faces) or `data/recordings/`. Recordings are about 1.6 MB per second and the dev laptop's repo is in a synced folder, so `recordingsDir` in `config/local.json` can point outside the repo. Keep personal paths out of tracked files.
 - `Year_1_Code/` is last year's ROS workspace by another student (github.com/Taba6704). It is gitignored reference material. Read it if useful, never modify or commit it.
 - All detector and tracker thresholds live in `config/default.json`. No magic numbers in the detectors.
+
+## Hardware status
+
+- Run on real hardware: `tools/surveys/oakt_survey.py`, `tools/surveys/oak4_survey.py`, `tools/surveys/mid40_survey.py`. Their reports are in `data/surveys/`. Nothing else.
+- Never run on hardware: `mobius/sources/oakt.py`, `mobius/sources/mid40.py`, `tools/run_oakt.py` and `tools/run_mid40.py` on a live sensor, their `--show` windows and `m` key, and the desktop app with a camera or by hand on a real display.
+- Earlier versions of these docs said the live OAK-T source and the desktop app had been checked on hardware. That was wrong: the answers were given before anything was tested. Commits 8c716a7 and 9df36a2 carry that mistake in their messages.
 
 ## Code style
 
@@ -86,7 +93,7 @@ Match the survey scripts in `tools/surveys/`.
 - The background step absorbs anything wider than about 20 px in both directions, so a close person shows up as several edge and hot-spot blobs, not one. Something thinner than about 10 px in one direction keeps its contrast however long it is. That is expected: the detector is built for small targets at range.
 - The tracker uses `tHost`, never frame counts. Track ids are handed out when a track is confirmed. The survey samples are 1 frame per second, so nothing gets confirmed on them.
 - The defaults (`kSigma` 4, `minDeltaC` 2.0, `maxAreaPx` 400, `scoreSpanC` 4.0, `gateDeg` 3.0, `dropAfterS` 1.0) come from indoor frames or are first guesses. They will change once there is water data.
-- The live source (`mobius/sources/oakt.py`) was run on the camera in three indoor bench runs in November 2026, reported as working with no changes needed. Nothing has been run over water.
+- The live source (`mobius/sources/oakt.py`) has never been run on the camera. Its pipeline lines (Thermal node, `temperature` output, float16 frames) follow `tools/surveys/oakt_survey.py`, which has.
 
 ## Lidar pipeline
 
@@ -118,7 +125,7 @@ Match the survey scripts in `tools/surveys/`.
 - The app passes `yieldIdle=True` to `oaktFrames`, which then yields None every 0.2 s while no frame arrives. That keeps the worker free during the connection. Stopping or closing during a connection attempt waits for the reader thread (up to `JOIN_TIMEOUT`, 5 s).
 - App recordings have no `detections.jsonl`. Only `tools/run_oakt.py` writes that file.
 - `tests/test_app_window.py` runs the real window with `QT_QPA_PLATFORM=offscreen` and skips without PySide6. On Windows the offscreen platform has no fonts (text is drawn as boxes), so it tests wiring, not looks. To look at the window from a script, use the normal platform with `window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)`, then `window.grab().save(path)`.
-- The app was checked by hand on a real display with the OAK-T (live view, Record, Marker, replay, settings) in November 2026, reported as working with no changes needed. Nothing has been run over water.
+- The app has never been used by hand on a real display or with the camera. It has been run on the survey samples from scripts, and screenshots of it were looked at.
 
 ## Sensor gotchas
 

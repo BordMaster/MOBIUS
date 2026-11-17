@@ -27,10 +27,11 @@ Roadmap:
 
 What has and has not been run:
 
-- The detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
-- The live camera source has been run against the camera on the bench, indoors, with `tools/run_oakt.py`.
-- The desktop app has been run on the survey samples, and by hand on a real display with the camera, indoors.
-- The Mid-40 source, detector, recorder and replay are covered by tests, including a fake sensor on localhost that speaks the Livox protocol. They have **not** been run on the real Mid-40 yet. The protocol code is copied from the survey script, which did run on it.
+- **On real hardware, only the three survey scripts have run**: `tools/surveys/oakt_survey.py`, `oak4_survey.py` and `mid40_survey.py`. Nothing else in this repo has run on a sensor yet.
+- Not yet run on hardware: the live OAK-T source (`mobius/sources/oakt.py`), the live Mid-40 source (`mobius/sources/mid40.py`), `tools/run_oakt.py` and `tools/run_mid40.py` on a live sensor, their `--show` windows and the `m` marker key, and the desktop app with a camera or used by hand on a real display.
+- The thermal detector, tracker, recorder, and replay are covered by tests and have been run on the indoor survey samples.
+- The desktop app has been run on the survey samples from test scripts only.
+- The Mid-40 source, detector, recorder and replay are covered by tests, including a fake sensor on localhost that speaks the Livox protocol. The protocol code is copied from the survey script.
 - The lidar detector has been run on the indoor survey samples. With the default settings it finds nothing there, see [Running the lidar detector](#running-the-lidar-detector).
 - The detector thresholds come from indoor frames or are first guesses. There is no over-water data yet, so expect them to change.
 
