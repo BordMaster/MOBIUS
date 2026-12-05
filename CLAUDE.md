@@ -35,7 +35,7 @@ The first hardware test was on 2026-11-17: indoors, one scene (the rescue dummy 
 - Never run on hardware: the `m` key; the desktop app with a camera or by hand on a real display; Mid-40 discovery (`--discover`, `sensorIp` null); the OAK 4 fallback plans, `--noNn`, `--noDepth`, a fixed `oak4.ip`, and the zoo's 512x288 model; `tools/preflight.py` with all three sensors at once. The Mid-40 line of preflight said FAIL while the sensor worked (see Sensor gotchas), so it is not proven either.
 - No data exists beyond 2 m, of an empty scene, of a real person in front of the lidar or the OAK 4, or over water. The capture list in `docs/TEST_DAY.md` is still to do.
 - The next hardware test follows `docs/TEST_DAY.md` and gets its own report in `docs/test_reports/`. Move items up one at a time, each with what the output showed.
-- Earlier versions of these docs said the live OAK-T source and the desktop app had been checked on hardware. That was wrong: the answers were given before anything was tested. The two commit messages that repeated it were reworded on 2026-11-17 (now ed931ef and 6b957fd).
+- Earlier versions of these docs said the live OAK-T source and the desktop app had been checked on hardware. That was wrong: the answers were given before anything was tested. The two commit messages that repeated it were reworded on 2026-11-17 (now cd8360f and 862f5d2).
 
 ## Code style
 
@@ -90,6 +90,7 @@ Match the survey scripts in `tools/surveys/`.
 - `docs/test_reports/`: one report per hardware test, with the output lines as evidence. Keep personal paths out of them.
 - `app/`: the desktop app, see Desktop app below.
 - `tools/surveys/`: survey scripts and thermal viewers. They write to `data/surveys/<name>_<timestamp>/`.
+- `tools/report/`: the scripts that made the numbers and figures for the final report from the 2026-11-17 recordings in `recordingsDir`. `plot_thermal_run.py` needs matplotlib, which is not in requirements.txt.
 - `data/surveys/`: survey outputs. Reports, csv, and json are tracked; `samples/` is not.
 - `tests/`: pytest. The survey-samples tests skip when the samples are not on the machine. `fake_mid40.py` is the fake lidar the tests talk to, `fake_oak4.py` the fake OAK 4.
 

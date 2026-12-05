@@ -441,6 +441,7 @@ tools/
   run_oak4.py        the same for the OAK 4 detector
   preflight.py       checks to run before touching a sensor
   surveys/           sensor survey scripts and the two thermal viewers
+  report/            numbers and figures for the final report, from the 2026-11-17 recordings
 docs/
   TEST_DAY.md        runbook for a hardware test day
   test_reports/      what each hardware test ran and found
@@ -456,14 +457,6 @@ Bearing convention used everywhere: `azDeg` positive means the target is to the 
 
 The Year 1 MOB-SEA code was written by [Taba6704](https://github.com/Taba6704): [usv_ws](https://github.com/Taba6704/usv_ws) and [mobseap_ws](https://github.com/Taba6704/mobseap_ws). It is used here as reference only and is not part of this repo.
 
-## Team
-
-**TODO: team list**
-
-## Acknowledgements
-
-**TODO: sponsor acknowledgement**
-
 ## License
 
-**TODO: license (not chosen yet)**
+No license has been chosen yet, so the code is all rights reserved: you can read it here, but ask before reusing it.
